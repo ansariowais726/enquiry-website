@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarangi Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#14263f;background:#eef5f6}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:#14263f;color:#fff}
+main{max-width:760px;margin:auto;padding:24px 5vw}
+form{display:grid;gap:12px;max-width:340px}
+input,button{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid #8aa}
+button{background:#ffc247;border:0;color:#14263f;font-weight:600;cursor:pointer}
+nav{display:flex;gap:8px;margin-bottom:16px}
+article{background:#fff;padding:14px;border-left:4px solid #0f6e7c;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><strong>Tarangi Portal</strong><button id="logout" hidden>Log out</button></header>
+<main>
+  <form id="login" hidden>
+    <h2>Log in</h2>
+    <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button>Log in</button>
+    <p id="error" role="alert"></p>
+  </form>
+  <div id="app" hidden>
+    <nav><button id="leadsTab">Leads</button></nav>
+    <section id="list"></section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Publishable key browser ke liye hi hai. sb_secret_ key yahan KABHI mat daalna.
+const db = supabase.createClient(
+  "https://rwumewznxzuoirqgydqr.supabase.co",
+  "PASTE-YOUR-PUBLISHABLE-KEY"
+);
+const $ = id => document.getElementById(id);
+
+async function show() {
+  const { data: { session } } = await db.auth.getSession();
+  $("login").hidden = !!session;
+  $("app").hidden = $("logout").hidden = !session;
+  $("list").textContent = "";
+  if (session) loadLeads();
+}
+
+async function loadLeads() {
+  const list = $("list");
+  list.textContent = "Loading...";
+  const { data, error } = await db.from("leads").select("*")
+    .order("created_at", { ascending: false });
+  if (error) { list.textContent = "Could not load leads: " + error.message; return; }
+  if (!data.length) { list.textContent = "No leads yet."; return; }
+  list.textContent = "";
+  for (const l of data) {
+    const card = document.createElement("article");
+    // textContent: form me likha code run nahi hoga
+    card.textContent = `${new Date(l.created_at).toLocaleString("en-IN")}
+Name: ${l.name}
+Phone: ${l.phone}
+Email: ${l.email}
+Service: ${l.service}
+Message: ${l.message}`;
+    list.appendChild(card);
+  }
+}
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("error").textContent = "";
+  const { error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value,
+  });
+  if (error) { $("error").textContent = "Wrong email or password."; return; }
+  $("password").value = "";
+  show();
+});
+$("logout").addEventListener("click", async () => { await db.auth.signOut(); show(); });
+$("leadsTab").addEventListener("click", loadLeads);
+show();
+</script>
+</body>
+</html>
