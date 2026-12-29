@@ -1,24 +1,164 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tarangi Digital</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarangi Digital</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .tarangi-social {
+      background: #16243e;
+      padding: 35px 15px;
+      text-align: center;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .tarangi-social h3 {
+      margin: 0 0 20px;
+    }
+
+    .tarangi-social-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .tarangi-social-buttons a {
+      padding: 12px 22px;
+      border-radius: 30px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .tarangi-social-buttons span {
+      font-size: 20px;
+      margin-right: 6px;
+    }
+
+    .tarangi-social-buttons .facebook {
+      background: #1877f2;
+    }
+
+    .tarangi-social-buttons .instagram {
+      background: linear-gradient(
+        45deg, #f58529, #dd2a7b, #8134af
+      );
+    }
+
+    .tarangi-social-buttons a:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px #0004;
+    }
+  </style>
 </head>
-  <div class="tarangi-social">
+
+<body>
+<header>
+  <strong>Tarangi Digital</strong>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+    <a href="portal/">Portal</a>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="hero">
+    <h1>Make your small business easy to find online</h1>
+    <p>Websites, social media and ads for local shops and startups.</p>
+    <a class="btn" href="#contact">Send an enquiry</a>
+  </section>
+
+  <section id="about">
+    <h2>About us</h2>
+    <p>
+      Tarangi Digital is a made-up studio created for this demo project.
+      We help small teams explain what they do in plain words and reach
+      nearby customers.
+    </p>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <dl>
+      <dt>Website design</dt>
+      <dd>Fast pages that work on phones and laptops.</dd>
+
+      <dt>Social media</dt>
+      <dd>A monthly content plan, posts and replies.</dd>
+
+      <dt>Online ads</dt>
+      <dd>Small-budget campaigns with clear reports.</dd>
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+
+    <form id="form" novalidate>
+      <label>Name
+        <input name="name" autocomplete="name" maxlength="80">
+        <small></small>
+      </label>
+
+      <label>Phone
+        <input name="phone" type="tel"
+               placeholder="10-digit mobile number" maxlength="10">
+        <small></small>
+      </label>
+
+      <label>Email
+        <input name="email" type="email" maxlength="120">
+        <small></small>
+      </label>
+
+      <label>Service
+        <select name="service">
+          <option value="">Choose a service</option>
+          <option>Website design</option>
+          <option>Social media</option>
+          <option>Online ads</option>
+        </select>
+        <small></small>
+      </label>
+
+      <label>Message
+        <textarea name="message" rows="4" maxlength="500"></textarea>
+        <small></small>
+      </label>
+
+      <input class="trap" name="company" tabindex="-1"
+             autocomplete="off" aria-hidden="true">
+
+      <button class="btn">Send enquiry</button>
+      <p id="status" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<!-- Social Media Section -->
+<div class="tarangi-social">
   <h3>Follow Tarangi Digital</h3>
 
   <div class="tarangi-social-buttons">
 
     <a href="https://www.facebook.com/profile.php?id=61597900964395"
-       target="_blank" rel="noopener noreferrer"
+       target="_blank"
+       rel="noopener noreferrer"
        class="facebook">
       <span>f</span> Facebook
     </a>
 
     <a href="https://www.instagram.com/tarangidigital/"
-       target="_blank" rel="noopener noreferrer"
+       target="_blank"
+       rel="noopener noreferrer"
        class="instagram">
       <span>◎</span> Instagram
     </a>
@@ -26,94 +166,10 @@
   </div>
 </div>
 
-<style>
-.tarangi-social {
-  background: #16243e;
-  padding: 35px 15px;
-  text-align: center;
-  color: white;
-  font-family: Arial, sans-serif;
-}
+<footer>
+  Demo website. Tarangi Digital is not a real company.
+</footer>
 
-.tarangi-social h3 {
-  margin: 0 0 20px;
-}
-
-.tarangi-social-buttons {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.tarangi-social-buttons a {
-  padding: 12px 22px;
-  border-radius: 30px;
-  text-decoration: none;
-  color: white;
-  font-weight: bold;
-  transition: 0.3s;
-}
-
-.tarangi-social-buttons span {
-  font-size: 20px;
-  margin-right: 6px;
-}
-
-.tarangi-social-buttons .facebook {
-  background: #1877f2;
-}
-
-.tarangi-social-buttons .instagram {
-  background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af);
-}
-
-.tarangi-social-buttons a:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px #0004;
-}
-</style>
-<body>
-<header>
-  <strong>Tarangi Digital</strong>
-  <nav><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="portal/">Portal</a></nav>
-</header>
-<main>
-  <section id="home" class="hero">
-    <h1>Make your small business easy to find online</h1>
-    <p>Websites, social media and ads for local shops and startups.</p>
-    <a class="btn" href="#contact">Send an enquiry</a>
-  </section>
-  <section id="about">
-    <h2>About us</h2>
-    <p>Tarangi Digital is a made-up studio created for this demo project. We help small teams explain what they do in plain words and reach nearby customers.</p>
-  </section>
-  <section id="services">
-    <h2>Services</h2>
-    <dl>
-      <dt>Website design</dt><dd>Fast pages that work on phones and laptops.</dd>
-      <dt>Social media</dt><dd>A monthly content plan, posts and replies.</dd>
-      <dt>Online ads</dt><dd>Small-budget campaigns with clear reports.</dd>
-    </dl>
-  </section>
-  <section id="contact">
-    <h2>Contact</h2>
-    <form id="form" novalidate>
-      <label>Name<input name="name" autocomplete="name" maxlength="80"><small></small></label>
-      <label>Phone<input name="phone" type="tel" placeholder="10-digit mobile number" maxlength="10"><small></small></label>
-      <label>Email<input name="email" type="email" maxlength="120"><small></small></label>
-      <label>Service<select name="service">
-        <option value="">Choose a service</option>
-        <option>Website design</option><option>Social media</option><option>Online ads</option>
-      </select><small></small></label>
-      <label>Message<textarea name="message" rows="4" maxlength="500"></textarea><small></small></label>
-      <input class="trap" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn">Send enquiry</button>
-      <p id="status" role="status"></p>
-    </form>
-  </section>
-</main>
-<footer>Demo website. Tarangi Digital is not a real company.</footer>
 <script src="script.js"></script>
 </body>
 </html>
