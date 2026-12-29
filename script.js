@@ -1,5 +1,5 @@
 // Apne Supabase project ka function URL yahan daalo (ye secret nahi hai)
-const FUNCTION_URL = "https://YOUR-PROJECT-REF.supabase.co/functions/v1/submit-lead";
+const FUNCTION_URL = "https://rwumewznxzuoirqgydqr.supabase.co/functions/v1/submit-lead";
 
 const form = document.getElementById("form");
 const statusEl = document.getElementById("status");
