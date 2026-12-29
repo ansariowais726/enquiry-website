@@ -40,19 +40,31 @@
       margin-right: 6px;
     }
 
+    /* Facebook */
     .tarangi-social-buttons .facebook {
       background: #1877f2;
     }
 
+    /* Instagram */
     .tarangi-social-buttons .instagram {
       background: linear-gradient(
         45deg, #f58529, #dd2a7b, #8134af
       );
     }
 
+    /* YouTube */
+    .tarangi-social-buttons .youtube {
+      background: #ff0000;
+    }
+
+    /* Hover Effect */
     .tarangi-social-buttons a:hover {
       transform: translateY(-5px);
       box-shadow: 0 8px 20px #0004;
+    }
+
+    .tarangi-social-buttons .youtube:hover {
+      background: #cc0000;
     }
   </style>
 </head>
@@ -72,7 +84,9 @@
 <main>
   <section id="home" class="hero">
     <h1>Make your small business easy to find online</h1>
-    <p>Websites, social media and ads for local shops and startups.</p>
+    <p>
+      Websites, social media and ads for local shops and startups.
+    </p>
     <a class="btn" href="#contact">Send an enquiry</a>
   </section>
 
@@ -87,6 +101,7 @@
 
   <section id="services">
     <h2>Services</h2>
+
     <dl>
       <dt>Website design</dt>
       <dd>Fast pages that work on phones and laptops.</dd>
@@ -103,19 +118,26 @@
     <h2>Contact</h2>
 
     <form id="form" novalidate>
+
       <label>Name
-        <input name="name" autocomplete="name" maxlength="80">
+        <input name="name"
+               autocomplete="name"
+               maxlength="80">
         <small></small>
       </label>
 
       <label>Phone
-        <input name="phone" type="tel"
-               placeholder="10-digit mobile number" maxlength="10">
+        <input name="phone"
+               type="tel"
+               placeholder="10-digit mobile number"
+               maxlength="10">
         <small></small>
       </label>
 
       <label>Email
-        <input name="email" type="email" maxlength="120">
+        <input name="email"
+               type="email"
+               maxlength="120">
         <small></small>
       </label>
 
@@ -130,25 +152,34 @@
       </label>
 
       <label>Message
-        <textarea name="message" rows="4" maxlength="500"></textarea>
+        <textarea name="message"
+                  rows="4"
+                  maxlength="500"></textarea>
         <small></small>
       </label>
 
-      <input class="trap" name="company" tabindex="-1"
-             autocomplete="off" aria-hidden="true">
+      <input class="trap"
+             name="company"
+             tabindex="-1"
+             autocomplete="off"
+             aria-hidden="true">
 
       <button class="btn">Send enquiry</button>
+
       <p id="status" role="status"></p>
+
     </form>
   </section>
 </main>
 
 <!-- Social Media Section -->
 <div class="tarangi-social">
+
   <h3>Follow Tarangi Digital</h3>
 
   <div class="tarangi-social-buttons">
 
+    <!-- Facebook -->
     <a href="https://www.facebook.com/profile.php?id=61597900964395"
        target="_blank"
        rel="noopener noreferrer"
@@ -156,11 +187,20 @@
       <span>f</span> Facebook
     </a>
 
+    <!-- Instagram -->
     <a href="https://www.instagram.com/tarangidigital/"
        target="_blank"
        rel="noopener noreferrer"
        class="instagram">
       <span>◎</span> Instagram
+    </a>
+
+    <!-- YouTube -->
+    <a href="https://www.youtube.com/channel/UCfgRQxv-uDJS26n0EtVMMLQ"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="youtube">
+      <span>▶</span> YouTube
     </a>
 
   </div>
@@ -171,5 +211,6 @@
 </footer>
 
 <script src="script.js"></script>
+
 </body>
 </html>
