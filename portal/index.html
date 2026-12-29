@@ -2,1475 +2,1198 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tarangi Digital | Enquiry Portal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tarangi Digital | CRM 3.0</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-
-/* =====================================
-   TARANGI DIGITAL PREMIUM PORTAL
-===================================== */
-
-:root {
-  --bg: #0c1531;
-  --panel: #172447;
-  --primary: #8058ff;
-  --secondary: #22d3ee;
-  --white: #ffffff;
-  --muted: #aab9d8;
-  --border: rgba(160,180,255,.18);
-  --shadow: 0 15px 40px rgba(0,0,0,.25);
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-html {
-  min-height: 100%;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  color: white;
-  min-height: 100vh;
-  background: linear-gradient(
-    125deg,
-    #0d1b3b,
-    #302570,
-    #172e58,
-    #0d1b3b
-  );
-  background-size: 400% 400%;
-  animation: backgroundMove 18s ease infinite;
-}
-
-@keyframes backgroundMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-button, input, select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  transition: .3s ease;
-}
-
-button:hover {
-  transform: translateY(-3px);
-}
-
-button:active {
-  transform: scale(.96);
-}
-
-/* BACKGROUND GLOW */
-
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  width: 350px;
-  height: 350px;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: .2;
-  pointer-events: none;
-  z-index: 0;
-}
-
-body::before {
-  background: #8058ff;
-  top: 10%;
-  left: 5%;
-  animation: glowMove 9s infinite alternate;
-}
-
-body::after {
-  background: #22d3ee;
-  bottom: 5%;
-  right: 5%;
-  animation: glowMove 12s infinite alternate-reverse;
-}
-
-@keyframes glowMove {
-  from { transform: translate(0,0); }
-  to { transform: translate(80px,60px); }
-}
-
-/* HEADER */
-
-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: 16px 5%;
-  background: rgba(10,18,43,.88);
-  border-bottom: 1px solid rgba(100,220,255,.3);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 5px 30px rgba(34,211,238,.12);
-}
-
-.header-inner {
-  max-width: 1350px;
-  margin: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.logo-icon {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  font-size: 24px;
-  font-weight: 900;
-  border-radius: 13px;
-  background: linear-gradient(135deg,#22d3ee,#8058ff);
-  box-shadow: 0 0 20px rgba(128,88,255,.7);
-  animation: logoFloat 3s ease-in-out infinite;
+:root{
+ --bg:#0c1531;
+ --panel:#172447;
+ --card:#fff;
+ --text:#fff;
+ --muted:#aab9d8;
+ --purple:#8058ff;
+ --cyan:#22d3ee;
+ --line:rgba(160,180,255,.2);
+ --shadow:0 15px 35px #0003;
 }
 
-@keyframes logoFloat {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-.brand strong {
-  display: block;
-  font-size: 21px;
-}
+*{box-sizing:border-box;margin:0;padding:0}
 
-.brand small {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1px;
-}
-
-.primary-btn {
-  border: 0;
-  padding: 12px 22px;
-  color: white;
-  border-radius: 10px;
-  font-weight: bold;
-  background: linear-gradient(110deg,#6544ed,#9857ff);
-  box-shadow: 0 5px 20px rgba(128,88,255,.4);
-}
+[hidden]{display:none!important}
 
-.primary-btn:hover {
-  box-shadow: 0 0 28px rgba(128,88,255,.9);
+body{
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:var(--text);
+ background:linear-gradient(125deg,#0d1b3b,#302570,#172e58,#0d1b3b);
+ background-size:400% 400%;
+ animation:bgMove 18s ease infinite;
 }
 
-#logout {
-  background: linear-gradient(120deg,#ff5478,#e83e83);
+body.light{
+ --panel:#fff;
+ --text:#172442;
+ --muted:#52617e;
+ --line:#cbd5e1;
+ --shadow:0 12px 30px #33415520;
+ background:linear-gradient(135deg,#edf3ff,#e6dcff,#dff8ff);
+ background-size:300% 300%;
 }
 
-/* MAIN */
-
-main {
-  position: relative;
-  z-index: 1;
-  max-width: 1350px;
-  margin: auto;
-  padding: 40px 24px;
+@keyframes bgMove{
+ 0%,100%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
 }
 
-.dashboard-title {
-  margin-bottom: 30px;
-  animation: slideDown .8s ease both;
+@keyframes entry{
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-25px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes pulse{
+ 50%{opacity:.4;transform:scale(.8)}
 }
 
-.dashboard-title h1 {
-  font-size: clamp(28px,4vw,44px);
-  margin-bottom: 10px;
-  background: linear-gradient(
-    90deg,
-    #ffffff,
-    #bba8ff,
-    #67e8f9,
-    #ffffff
-  );
-  background-size: 250%;
-  color: transparent;
-  background-clip: text;
-  -webkit-background-clip: text;
-  animation: titleShine 5s linear infinite;
-}
+button,input,select,textarea{font:inherit}
 
-@keyframes titleShine {
-  to { background-position: 250%; }
-}
+button,a{transition:.25s ease}
 
-.dashboard-title p {
-  color: #c1ccec;
-  line-height: 1.6;
-}
+button{cursor:pointer}
 
-/* STATISTICS */
+button:hover,a:hover{transform:translateY(-3px)}
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4,1fr);
-  gap: 18px;
-  margin-bottom: 30px;
-}
+button:active{transform:scale(.97)}
 
-.stat-card {
-  position: relative;
-  overflow: hidden;
-  padding: 23px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: rgba(25,39,80,.72);
-  backdrop-filter: blur(15px);
-  box-shadow: var(--shadow);
-  animation: cardEntry .8s ease both;
-  transition: .35s ease;
-}
+button:disabled{opacity:.5;cursor:not-allowed}
 
-.stat-card:nth-child(2) {
-  animation-delay: .12s;
+header{
+ position:sticky;
+ top:0;
+ z-index:10;
+ background:var(--panel);
+ border-bottom:1px solid var(--line);
+ box-shadow:var(--shadow);
 }
 
-.stat-card:nth-child(3) {
-  animation-delay: .24s;
+.header-inner{
+ max-width:1350px;
+ margin:auto;
+ padding:15px 22px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
 }
 
-.stat-card:nth-child(4) {
-  animation-delay: .36s;
-}
+.brand{display:flex;align-items:center;gap:12px}
 
-@keyframes cardEntry {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.logo{
+ width:48px;height:48px;
+ display:grid;place-items:center;
+ border-radius:14px;
+ background:linear-gradient(135deg,var(--cyan),var(--purple));
+ color:white;
+ font-size:25px;font-weight:bold;
+ box-shadow:0 0 22px #8058ff88;
 }
 
-.stat-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 70%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255,255,255,.13),
-    transparent
-  );
-  transform: skewX(-20deg);
-  transition: .7s;
-}
+.brand strong{display:block;font-size:20px}
+.brand small{font-size:10px;color:var(--muted);letter-spacing:1px}
 
-.stat-card:hover::before {
-  left: 130%;
-}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
 
-.stat-card:hover {
-  transform: translateY(-7px);
-  border-color: var(--secondary);
-  box-shadow: 0 15px 35px rgba(34,211,238,.2);
+.btn{
+ border:0;
+ padding:11px 16px;
+ border-radius:9px;
+ font-weight:bold;
+ color:white;
+ background:linear-gradient(120deg,#6845ef,#9857ff);
+ box-shadow:0 5px 15px #8058ff55;
 }
 
-.stat-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #c2cbea;
-  font-size: 14px;
-}
+.btn:hover{box-shadow:0 0 22px #8058ff99}
 
-.stat-icon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  border-radius: 12px;
-  background: rgba(128,88,255,.25);
+.outline{
+ background:transparent;
+ color:var(--text);
+ border:1px solid var(--purple);
+ box-shadow:none;
 }
 
-.stat-card h2 {
-  font-size: 35px;
-  margin-top: 15px;
-  color: white;
-}
+.danger{background:linear-gradient(120deg,#f43f70,#db2777)}
 
-.stat-card small {
-  display: block;
-  color: #aab9d8;
-  margin-top: 7px;
+main{
+ max-width:1350px;
+ margin:auto;
+ padding:35px 22px;
 }
 
-/* TOOLBAR */
+.heading{margin-bottom:25px;animation:entry .6s ease}
 
-.toolbar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 25px;
-  flex-wrap: wrap;
+.heading h1{
+ font-size:clamp(27px,4vw,42px);
+ background:linear-gradient(90deg,#b9a3ff,#22d3ee,#b9a3ff);
+ background-size:200%;
+ color:transparent;
+ background-clip:text;
+ -webkit-background-clip:text;
+ animation:bgMove 6s linear infinite;
 }
 
-.toolbar input,
-.toolbar select {
-  min-width: 0;
-  padding: 13px 15px;
-  color: white;
-  background: rgba(13,25,55,.8);
-  border: 1px solid rgba(150,175,255,.25);
-  border-radius: 10px;
-  outline: none;
-}
+.heading p{color:var(--muted);margin-top:8px}
 
-.toolbar input {
-  flex: 1;
-  min-width: 220px;
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:16px;
+ margin-bottom:24px;
 }
 
-.toolbar input:focus,
-.toolbar select:focus {
-  border-color: #22d3ee;
-  box-shadow: 0 0 15px rgba(34,211,238,.2);
+.stat{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:22px;
+ box-shadow:var(--shadow);
+ animation:entry .7s ease both;
+ transition:.3s;
 }
 
-.toolbar input::placeholder {
-  color: #aab9d8;
+.stat:hover{
+ transform:translateY(-6px);
+ border-color:var(--cyan);
+ box-shadow:0 10px 30px #22d3ee44;
 }
 
-.toolbar select option {
-  background: #172447;
-  color: white;
-}
+.stat:nth-child(2){animation-delay:.1s}
+.stat:nth-child(3){animation-delay:.2s}
+.stat:nth-child(4){animation-delay:.3s}
 
-.outline-btn {
-  padding: 12px 18px;
-  border-radius: 10px;
-  color: white;
-  border: 1px solid #8058ff;
-  background: rgba(128,88,255,.15);
+.stat-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ font-size:14px;
+ color:var(--muted);
 }
 
-.outline-btn:hover {
-  background: #8058ff;
-  box-shadow: 0 0 20px rgba(128,88,255,.5);
+.stat-icon{
+ padding:10px;
+ border-radius:10px;
+ background:#8058ff30;
+ font-size:20px;
 }
 
-/* LEADS HEADER */
+.stat h2{font-size:32px;margin-top:12px}
 
-.leads-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.leads-heading h2 {
-  font-size: 25px;
-}
+.stat small{display:block;color:var(--muted);margin-top:7px}
 
-.live-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #67e8a2;
-  font-size: 13px;
-  background: rgba(34,197,94,.13);
-  padding: 8px 12px;
-  border-radius: 30px;
+.analytics{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:22px;
+ margin-bottom:24px;
+ box-shadow:var(--shadow);
 }
 
-.live-badge::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 12px #4ade80;
-  animation: pulse 1.5s infinite;
-}
+.analytics h2{font-size:21px;margin-bottom:5px}
+.analytics p{font-size:13px;color:var(--muted);margin-bottom:16px}
 
-@keyframes pulse {
-  50% {
-    opacity: .4;
-    transform: scale(.8);
-  }
+.chart-wrap{
+ position:relative;
+ height:230px;
 }
 
-/* CUSTOMER CARDS */
-
-#list {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 20px;
+.toolbar{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:22px;
 }
 
-.lead-card {
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  padding: 23px;
-  border-radius: 18px;
-  background: linear-gradient(
-    145deg,
-    #ffffff,
-    #eef3ff
-  );
-  color: #182442;
-  border: 2px solid transparent;
-  box-shadow: 0 15px 35px rgba(0,0,0,.22);
-  animation: leadEntry .6s ease both;
-  transition: .35s ease;
+.toolbar input,.toolbar select{
+ padding:12px 14px;
+ border-radius:9px;
+ border:1px solid var(--line);
+ background:var(--panel);
+ color:var(--text);
+ outline:none;
 }
 
-@keyframes leadEntry {
-  from {
-    opacity: 0;
-    transform: translateY(35px) scale(.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
+.toolbar input{flex:1;min-width:220px}
 
-.lead-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: linear-gradient(
-    90deg,#8058ff,#22d3ee
-  );
+.toolbar input:focus,.toolbar select:focus{
+ border-color:var(--cyan);
+ box-shadow:0 0 15px #22d3ee33;
 }
 
-.lead-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 70%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(128,88,255,.09),
-    transparent
-  );
-  transform: skewX(-20deg);
-  transition: .7s;
-  pointer-events: none;
+.section-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:16px;
 }
 
-.lead-card:hover::after {
-  left: 140%;
-}
+.section-title h2{font-size:24px}
 
-.lead-card:hover {
-  transform: translateY(-8px);
-  border-color: #a78bfa;
-  box-shadow: 0 20px 45px rgba(128,88,255,.35);
+.connection{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-size:12px;
+ color:#4ade80;
 }
 
-.customer-top {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 20px;
+.connection:before{
+ content:"";
+ width:8px;height:8px;
+ border-radius:50%;
+ background:#4ade80;
+ animation:pulse 1.5s infinite;
 }
 
-.avatar {
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  color: white;
-  font-size: 21px;
-  font-weight: bold;
-  background: linear-gradient(135deg,#8058ff,#3b82f6);
-  box-shadow: 0 5px 15px rgba(128,88,255,.35);
+#updated{
+ font-size:12px;
+ color:var(--muted);
+ margin-bottom:15px;
 }
 
-.customer-info {
-  min-width: 0;
+#list{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:18px;
 }
 
-.customer-info h3 {
-  font-size: 19px;
-  overflow-wrap: anywhere;
+.lead{
+ min-width:0;
+ padding:21px;
+ border-radius:17px;
+ background:linear-gradient(145deg,#fff,#edf2ff);
+ color:#182442;
+ border:2px solid transparent;
+ box-shadow:var(--shadow);
+ animation:entry .55s ease both;
+ transition:.3s;
 }
 
-.customer-info small {
-  color: #66718b;
-  font-size: 12px;
+.lead:hover{
+ transform:translateY(-7px);
+ border-color:#a78bfa;
+ box-shadow:0 18px 35px #8058ff55;
 }
 
-.new-badge {
-  margin-left: auto;
-  align-self: flex-start;
-  flex-shrink: 0;
-  padding: 5px 9px;
-  font-size: 11px;
-  font-weight: bold;
-  border-radius: 20px;
-  background: #dcfce7;
-  color: #15803d;
+.customer{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:18px;
 }
 
-.detail-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #dce3f2;
-  font-size: 14px;
-  overflow-wrap: anywhere;
+.avatar{
+ width:48px;height:48px;
+ flex-shrink:0;
+ display:grid;place-items:center;
+ border-radius:13px;
+ color:white;
+ font-size:21px;
+ font-weight:bold;
+ background:linear-gradient(135deg,#8058ff,#3b82f6);
 }
 
-.detail-icon {
-  width: 22px;
-  flex-shrink: 0;
-}
+.customer h3{font-size:18px;overflow-wrap:anywhere}
+.customer small{font-size:11px;color:#64748b}
 
-.detail-label {
-  display: block;
-  font-size: 11px;
-  color: #78839a;
-  margin-bottom: 3px;
+.detail{
+ padding:10px 0;
+ border-bottom:1px solid #dce3f2;
+ font-size:14px;
+ overflow-wrap:anywhere;
 }
 
-.service-badge {
-  display: inline-block;
-  padding: 6px 11px;
-  background: #eee7ff;
-  color: #7041e5;
-  font-size: 12px;
-  font-weight: bold;
-  border-radius: 20px;
-}
+.detail small{display:block;color:#64748b;margin-bottom:4px}
 
-.message-box {
-  padding: 13px;
-  margin-top: 15px;
-  background: #e8eefb;
-  border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+.service{
+ display:inline-block;
+ padding:5px 10px;
+ border-radius:20px;
+ background:#eee7ff;
+ color:#7041e5;
+ font-size:12px;
+ font-weight:bold;
 }
 
-.message-box strong {
-  display: block;
-  color: #6c7892;
-  font-size: 11px;
-  margin-bottom: 5px;
-  text-transform: uppercase;
+.message{
+ background:#e8eefb;
+ padding:12px;
+ margin:15px 0;
+ border-radius:9px;
+ overflow-wrap:anywhere;
+ font-size:14px;
 }
 
-.card-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
+.message strong{
+ display:block;
+ font-size:11px;
+ color:#64748b;
+ margin-bottom:5px;
 }
 
-.card-actions button,
-.card-actions a {
-  flex: 1;
-  text-align: center;
-  padding: 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: bold;
-  text-decoration: none;
-  transition: .3s;
+.field-label{
+ display:block;
+ font-size:12px;
+ font-weight:bold;
+ margin:12px 0 6px;
 }
 
-.copy-btn {
-  color: #7041e5;
-  border: 1px solid #c4b5fd;
-  background: #f5f0ff;
+.lead select,.lead textarea{
+ width:100%;
+ padding:10px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ color:#172442;
+ background:white;
+ outline:none;
 }
 
-.whatsapp-btn {
-  color: #ffffff;
-  border: 1px solid #16a34a;
-  background: #16a34a;
-}
+.lead textarea{resize:vertical;min-height:75px}
 
-.whatsapp-btn:hover {
-  transform: translateY(-3px);
-  background: #15803d;
-  box-shadow: 0 5px 15px rgba(22,163,74,.4);
+.actions{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;
+ margin-top:14px;
 }
 
-.empty-state {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 55px 20px;
-  color: #d0d9f1;
-  border: 1px dashed rgba(255,255,255,.25);
-  border-radius: 18px;
+.actions button,.actions a{
+ display:block;
+ text-align:center;
+ padding:10px 5px;
+ border-radius:8px;
+ border:0;
+ font-size:13px;
+ font-weight:bold;
+ text-decoration:none;
 }
-
-/* LOGIN */
 
-#login {
-  max-width: 440px;
-  margin: 75px auto;
-  padding: 38px;
-  border-radius: 24px;
-  background: rgba(18,30,65,.85);
-  border: 1px solid rgba(160,180,255,.25);
-  box-shadow: 0 25px 80px rgba(0,0,0,.35);
-  backdrop-filter: blur(20px);
-  animation: loginEntry .8s ease both;
-}
+.call{background:#e0e7ff;color:#4338ca}
+.whatsapp{background:#16a34a;color:white}
+.copy{background:#eee7ff;color:#7041e5}
+.save{background:#8058ff;color:white}
 
-@keyframes loginEntry {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.card-message{
+ min-height:16px;
+ margin-top:8px;
+ font-size:12px;
+ color:#475569;
 }
 
-.login-icon {
-  width: 70px;
-  height: 70px;
-  display: grid;
-  place-items: center;
-  margin: 0 auto 22px;
-  border-radius: 20px;
-  font-size: 34px;
-  background: linear-gradient(135deg,#8058ff,#22d3ee);
-  box-shadow: 0 0 35px rgba(128,88,255,.55);
+.empty{
+ grid-column:1/-1;
+ text-align:center;
+ padding:45px 15px;
+ background:var(--panel);
+ border:1px dashed var(--line);
+ border-radius:15px;
+ color:var(--muted);
 }
 
-#login h1 {
-  text-align: center;
-  font-size: 28px;
+.pagination{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:15px;
+ margin-top:25px;
 }
 
-#login p {
-  text-align: center;
-  color: #aab9d8;
-  margin: 10px 0 28px;
-  font-size: 14px;
+#login{
+ max-width:440px;
+ margin:65px auto;
+ padding:35px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:24px;
+ box-shadow:var(--shadow);
+ animation:entry .7s ease;
 }
 
-#login label {
-  display: block;
-  margin: 15px 0 7px;
-  font-size: 14px;
-}
+#login h1{text-align:center}
+#login p{text-align:center;color:var(--muted);margin:10px 0 25px}
 
-#login input {
-  width: 100%;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(160,180,255,.3);
-  background: #111d3b;
-  color: white;
-  outline: none;
-}
+#login label{display:block;margin:12px 0 6px}
 
-#login input:focus {
-  border-color: #8058ff;
-  box-shadow: 0 0 15px rgba(128,88,255,.3);
+#login input{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid var(--line);
+ background:var(--panel);
+ color:var(--text);
 }
 
-#login button {
-  width: 100%;
-  margin-top: 22px;
-  padding: 14px;
-}
+#login button{width:100%;margin-top:20px}
 
-#loginError {
-  color: #ff8fa3;
-  margin-top: 15px;
-  font-size: 13px;
-}
+#loginError{color:#f87171;margin-top:12px;font-size:14px}
 
-.footer {
-  text-align: center;
-  color: #aab9d8;
-  padding: 30px 15px;
-  font-size: 13px;
+footer{
+ text-align:center;
+ padding:30px;
+ color:var(--muted);
+ font-size:13px;
 }
-
-/* RESPONSIVE */
 
-@media(max-width:1000px) {
-  #list {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-
-  .stats-grid {
-    grid-template-columns: repeat(2,1fr);
-  }
+@media(max-width:1000px){
+ #list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(2,1fr)}
 }
-
-@media(max-width:650px) {
-  main {
-    padding: 28px 15px;
-  }
-
-  header {
-    padding: 12px 15px;
-  }
 
-  .brand strong {
-    font-size: 17px;
-  }
-
-  .brand small {
-    font-size: 9px;
-  }
-
-  .logo-icon {
-    width: 38px;
-    height: 38px;
-  }
-
-  .stats-grid {
-    gap: 10px;
-  }
-
-  .stat-card {
-    padding: 15px;
-  }
-
-  .stat-card h2 {
-    font-size: 27px;
-  }
-
-  .stat-top {
-    font-size: 12px;
-  }
-
-  .stat-icon {
-    width: 34px;
-    height: 34px;
-    font-size: 17px;
-  }
-
-  #list {
-    grid-template-columns: 1fr;
-  }
-
-  .toolbar input,
-  .toolbar select {
-    width: 100%;
-  }
-
-  #login {
-    margin: 45px auto;
-    padding: 25px;
-  }
+@media(max-width:650px){
+ main{padding:25px 14px}
+ .header-inner{padding:12px}
+ .brand strong{font-size:16px}
+ .brand small{font-size:8px}
+ .logo{width:38px;height:38px}
+ .header-actions{gap:5px}
+ .header-actions button{padding:8px;font-size:11px}
+ .stats{gap:10px}
+ .stat{padding:15px}
+ .stat h2{font-size:25px}
+ .stat-top{font-size:12px}
+ #list{grid-template-columns:1fr}
+ .toolbar input,.toolbar select{width:100%}
+ .chart-wrap{height:200px}
+ #login{margin:40px auto;padding:24px}
 }
 
-@media(prefers-reduced-motion:reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation:none!important;
+  transition:none!important;
+ }
 }
-
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="header-inner">
-
-    <div class="brand">
-      <div class="logo-icon">T</div>
-      <div>
-        <strong>Tarangi Portal</strong>
-        <small>DIGITAL MANAGEMENT DASHBOARD</small>
-      </div>
-    </div>
-
-    <button id="logout" class="primary-btn" hidden>
-      Log out
-    </button>
-
+ <div class="header-inner">
+  <div class="brand">
+   <div class="logo">T</div>
+   <div>
+    <strong>Tarangi Portal</strong>
+    <small>DIGITAL CRM 3.0</small>
+   </div>
   </div>
+
+  <div class="header-actions">
+   <button id="themeBtn" class="btn outline">☀ Light</button>
+   <button id="logout" class="btn danger" hidden>Log out</button>
+  </div>
+ </div>
 </header>
 
 <main>
 
-<!-- LOGIN FORM -->
-
 <form id="login" hidden>
+ <h1>Welcome Back</h1>
+ <p>Sign in to manage customer enquiries</p>
 
-  <div class="login-icon">🔐</div>
+ <label for="email">Email Address</label>
+ <input id="email" type="email" autocomplete="username" required>
 
-  <h1>Welcome Back</h1>
+ <label for="password">Password</label>
+ <input id="password" type="password" autocomplete="current-password" required>
 
-  <p>Sign in to manage customer enquiries</p>
-
-  <label for="email">Email Address</label>
-  <input
-    id="email"
-    type="email"
-    placeholder="Enter your email"
-    autocomplete="username"
-    required
-  >
-
-  <label for="password">Password</label>
-  <input
-    id="password"
-    type="password"
-    placeholder="Enter your password"
-    autocomplete="current-password"
-    required
-  >
-
-  <button class="primary-btn" type="submit">
-    Sign In →
-  </button>
-
-  <div id="loginError" role="alert"></div>
-
+ <button class="btn" type="submit">Sign In →</button>
+ <div id="loginError" role="alert"></div>
 </form>
-
-<!-- DASHBOARD -->
 
 <div id="app" hidden>
 
-  <div class="dashboard-title">
-    <h1>Enquiry Dashboard</h1>
-    <p>Manage your customer enquiries and grow your business in one place.</p>
+ <div class="heading">
+  <h1>Enquiry Dashboard 3.0</h1>
+  <p>Manage, track and grow your customer enquiries.</p>
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <div class="stat-top">Total Enquiries <span class="stat-icon">📊</span></div>
+   <h2 id="total">0</h2>
+   <small>All loaded enquiries</small>
   </div>
 
-  <!-- STATISTICS -->
-
-  <div class="stats-grid">
-
-    <div class="stat-card">
-      <div class="stat-top">
-        Total Enquiries
-        <span class="stat-icon">📊</span>
-      </div>
-      <h2 id="totalCount">0</h2>
-      <small>All loaded customer enquiries</small>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-top">
-        Today's Enquiries
-        <span class="stat-icon">📅</span>
-      </div>
-      <h2 id="todayCount">0</h2>
-      <small>Received today</small>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-top">
-        Total Services
-        <span class="stat-icon">⚡</span>
-      </div>
-      <h2 id="serviceCount">0</h2>
-      <small>Different enquiry services</small>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-top">
-        Latest Enquiry
-        <span class="stat-icon">🚀</span>
-      </div>
-      <h2 id="latestCount">--</h2>
-      <small>Most recent enquiry date</small>
-    </div>
-
+  <div class="stat">
+   <div class="stat-top">Today's Enquiries <span class="stat-icon">📅</span></div>
+   <h2 id="today">0</h2>
+   <small>Received today</small>
   </div>
 
-  <!-- SEARCH AND FILTER -->
-
-  <div class="toolbar">
-
-    <input
-      type="search"
-      id="searchInput"
-      placeholder="🔍 Search name, email, phone or service..."
-    >
-
-    <select id="serviceFilter">
-      <option value="">All Services</option>
-    </select>
-
-    <button id="leadsTab" class="primary-btn">
-      Enquiries
-    </button>
-
-    <button id="refreshBtn" class="outline-btn">
-      ↻ Refresh
-    </button>
-
+  <div class="stat">
+   <div class="stat-top">Interested Leads <span class="stat-icon">🔥</span></div>
+   <h2 id="interested">0</h2>
+   <small>Potential customers</small>
   </div>
 
-  <!-- LEADS -->
-
-  <div class="leads-heading">
-    <h2>Customer Enquiries</h2>
-    <span class="live-badge" id="statusBadge">Connected</span>
+  <div class="stat">
+   <div class="stat-top">Completed Leads <span class="stat-icon">✅</span></div>
+   <h2 id="completed">0</h2>
+   <small>Marked completed</small>
   </div>
+ </div>
 
-  <section id="list" aria-live="polite">
-  </section>
+ <div class="analytics">
+  <h2>📈 Enquiry Analytics</h2>
+  <p>Last 7 calendar days</p>
+  <div class="chart-wrap">
+   <canvas id="chart"></canvas>
+  </div>
+ </div>
+
+ <div class="toolbar">
+  <input id="search" type="search"
+   placeholder="🔍 Search customer, phone, email...">
+
+  <select id="serviceFilter">
+   <option value="">All Services</option>
+  </select>
+
+  <select id="statusFilter">
+   <option value="">All Status</option>
+   <option>New</option>
+   <option>Contacted</option>
+   <option>Interested</option>
+   <option>Completed</option>
+  </select>
+
+  <button id="refresh" class="btn outline">↻ Refresh</button>
+  <button id="export" class="btn">📥 Export CSV</button>
+ </div>
+
+ <div class="section-title">
+  <h2>Customer Enquiries</h2>
+  <span class="connection" id="connection">Connected</span>
+ </div>
+
+ <div id="updated"></div>
+
+ <section id="list" aria-live="polite"></section>
+
+ <div class="pagination">
+  <button id="prev" class="btn outline">← Previous</button>
+  <span id="pageInfo">Page 1</span>
+  <button id="next" class="btn outline">Next →</button>
+ </div>
 
 </div>
 
 </main>
 
-<footer class="footer">
-  © <span id="year"></span> Tarangi Digital • Enquiry Management Portal
+<footer>
+ © <span id="year"></span> Tarangi Digital • CRM 3.0
 </footer>
 
 <script>
-
-/* =====================================
-   SUPABASE CONFIGURATION
-===================================== */
-
 const SUPABASE_URL =
-  "https://rwumewznxzuoirqgydqr.supabase.co";
+ "https://rwumewznxzuoirqgydqr.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_wntFQoBIbllZVIPioCEalg_iMcHcPoL";
+ "sb_publishable_wntFQoBIbllZVIPioCEalg_iMcHcPoL";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+ SUPABASE_URL,SUPABASE_KEY
 );
 
 const $ = id => document.getElementById(id);
 
-let allLeads = [];
+const statuses = [
+ "New","Contacted","Interested","Completed"
+];
+
+let leads = [];
+let filtered = [];
+let page = 1;
+let chart = null;
+let initialLoad = true;
+const pageSize = 9;
 
 $("year").textContent = new Date().getFullYear();
 
-/* SAFE HTML TEXT */
-
-function escapeHTML(value) {
-  const element = document.createElement("span");
-  element.textContent = String(value ?? "");
-  return element.innerHTML;
+function escapeHTML(value){
+ const el = document.createElement("span");
+ el.textContent = String(value ?? "");
+ return el.innerHTML;
 }
 
-/* DATE FUNCTIONS */
+function dateText(value){
+ if(!value)return "No date";
+ const d = new Date(value);
+ if(Number.isNaN(d.getTime()))return "No date";
+ return d.toLocaleString("en-IN",{
+  day:"2-digit",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
+ });
+}
 
-function formatDate(value) {
-  if (!value) return "No date available";
+function sameDay(a,b){
+ return a.toDateString()===b.toDateString();
+}
 
-  const date = new Date(value);
+function getStatus(lead){
+ return statuses.includes(lead.status)
+  ? lead.status : "New";
+}
 
-  if (Number.isNaN(date.getTime())) {
-    return "No date available";
-  }
+function phoneNumber(value){
+ const digits=String(value||"").replace(/\D/g,"");
 
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
+ if(/^[6-9]\d{9}$/.test(digits))return "91"+digits;
+ if(/^91[6-9]\d{9}$/.test(digits))return digits;
+
+ return "";
+}
+
+/* THEME */
+
+function applyTheme(light){
+ document.body.classList.toggle("light",light);
+ $("themeBtn").textContent=light?"🌙 Dark":"☀ Light";
+ localStorage.setItem("tarangiTheme",light?"light":"dark");
+}
+
+applyTheme(localStorage.getItem("tarangiTheme")==="light");
+
+$("themeBtn").onclick=()=>{
+ applyTheme(!document.body.classList.contains("light"));
+};
+
+/* AUTH */
+
+async function show(){
+ const {data,error}=await db.auth.getSession();
+
+ const session=data?.session;
+
+ $("login").hidden=!!session;
+ $("app").hidden=!session;
+ $("logout").hidden=!session;
+
+ if(error){
+  $("loginError").textContent="Session check failed.";
+  return;
+ }
+
+ if(session){
+  initialLoad=true;
+  await loadLeads();
+ }else{
+  leads=[];
+  filtered=[];
+  $("list").innerHTML="";
+ }
+}
+
+$("login").onsubmit=async event=>{
+ event.preventDefault();
+
+ const button=$("login").querySelector("button");
+ button.disabled=true;
+ button.textContent="Signing in...";
+ $("loginError").textContent="";
+
+ try{
+  const {error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
   });
-}
 
-function isToday(value) {
-  if (!value) return false;
-
-  const date = new Date(value);
-  const today = new Date();
-
-  return date.getFullYear() === today.getFullYear()
-    && date.getMonth() === today.getMonth()
-    && date.getDate() === today.getDate();
-}
-
-/* AUTHENTICATION */
-
-async function show() {
-  const { data, error } =
-    await db.auth.getSession();
-
-  const session = data?.session;
-
-  $("login").hidden = !!session;
-  $("app").hidden = !session;
-  $("logout").hidden = !session;
-
-  if (error) {
-    $("loginError").textContent =
-      "Session check failed. Please refresh.";
-    return;
+  if(error){
+   $("loginError").textContent=error.message;
+   return;
   }
 
-  if (session) {
-    await loadLeads();
-  } else {
-    allLeads = [];
-    $("list").innerHTML = "";
-  }
-}
+  $("password").value="";
+  await show();
 
-/* LOGIN */
+ }catch(error){
+  $("loginError").textContent="Login failed. Try again.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Sign In →";
+ }
+};
 
-$("login").addEventListener(
-  "submit",
-  async event => {
-    event.preventDefault();
+$("logout").onclick=async()=>{
+ const {error}=await db.auth.signOut();
 
-    $("loginError").textContent = "";
+ if(error){
+  alert("Logout failed: "+error.message);
+  return;
+ }
 
-    const button =
-      $("login").querySelector("button");
+ $("search").value="";
+ $("statusFilter").value="";
+ $("serviceFilter").value="";
 
-    button.disabled = true;
-    button.textContent = "Signing in...";
+ await show();
+};
 
-    try {
-      const { error } =
-        await db.auth.signInWithPassword({
-          email: $("email").value.trim(),
-          password: $("password").value
-        });
-
-      if (error) {
-        $("loginError").textContent =
-          error.message;
-        return;
-      }
-
-      $("password").value = "";
-      await show();
-
-    } catch (error) {
-      $("loginError").textContent =
-        "Login failed. Please try again.";
-    } finally {
-      button.disabled = false;
-      button.textContent = "Sign In →";
-    }
-  }
-);
-
-/* LOGOUT */
-
-$("logout").addEventListener(
-  "click",
-  async () => {
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      alert("Logout failed: " + error.message);
-      return;
-    }
-
-    $("searchInput").value = "";
-    $("serviceFilter").value = "";
-
-    await show();
-  }
-);
+db.auth.onAuthStateChange((_event,session)=>{
+ if(!session){
+  $("login").hidden=false;
+  $("app").hidden=true;
+  $("logout").hidden=true;
+ }
+});
 
 /* LOAD ENQUIRIES */
 
-async function loadLeads() {
+async function loadLeads(){
+ $("connection").textContent="Loading";
 
-  $("statusBadge").textContent = "Loading";
+ try{
+  const oldIds=new Set(leads.map(l=>String(l.id)));
 
-  $("list").innerHTML = `
-    <div class="empty-state">
-      Loading customer enquiries...
-    </div>
-  `;
+  const {data,error}=await db
+   .from("leads")
+   .select("*")
+   .order("created_at",{ascending:false});
 
-  try {
+  if(error)throw error;
 
-    const { data, error } = await db
-      .from("leads")
-      .select("*")
-      .order("created_at", {
-        ascending: false
-      });
+  const incoming=data||[];
 
-    if (error) {
-      throw error;
-    }
+  const newCount=incoming.filter(
+   l=>!oldIds.has(String(l.id))
+  ).length;
 
-    allLeads = data || [];
+  leads=incoming;
 
-    updateStats();
-    updateServices();
-    renderLeads();
+  updateStats();
+  updateServices();
+  applyFilters();
+  updateChart();
 
-    $("statusBadge").textContent = "Connected";
+  $("connection").textContent="Connected";
 
-  } catch (error) {
+  $("updated").textContent=
+   "Last updated: "+
+   new Date().toLocaleTimeString("en-IN");
 
-    $("statusBadge").textContent = "Load failed";
-
-    $("list").innerHTML = `
-      <div class="empty-state">
-        Unable to load enquiries.
-        Please try Refresh.
-      </div>
-    `;
-
-    console.error("Leads error:", error);
+  if(!initialLoad&&newCount>0){
+   notifyNew(newCount);
   }
+
+  initialLoad=false;
+
+ }catch(error){
+  $("connection").textContent="Load failed";
+
+  $("list").innerHTML=
+   '<div class="empty">Unable to load enquiries. Check connection and refresh.</div>';
+
+  console.error(error);
+ }
 }
 
-/* UPDATE COUNTERS */
+/* COUNTERS */
 
-function updateStats() {
+function updateStats(){
+ $("total").textContent=leads.length;
 
-  const services = new Set(
-    allLeads
-      .map(lead => lead.service)
-      .filter(Boolean)
-  );
+ $("today").textContent=leads.filter(l=>{
+  if(!l.created_at)return false;
+  return sameDay(new Date(l.created_at),new Date());
+ }).length;
 
-  $("totalCount").textContent =
-    allLeads.length;
+ $("interested").textContent=
+  leads.filter(l=>getStatus(l)==="Interested").length;
 
-  $("todayCount").textContent =
-    allLeads.filter(
-      lead => isToday(lead.created_at)
-    ).length;
-
-  $("serviceCount").textContent =
-    services.size;
-
-  $("latestCount").textContent =
-    allLeads[0]?.created_at
-      ? new Date(
-          allLeads[0].created_at
-        ).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short"
-        })
-      : "--";
+ $("completed").textContent=
+  leads.filter(l=>getStatus(l)==="Completed").length;
 }
 
 /* SERVICE FILTER */
 
-function updateServices() {
+function updateServices(){
+ const previous=$("serviceFilter").value;
 
-  const previous =
-    $("serviceFilter").value;
+ const services=[
+  ...new Set(leads.map(l=>l.service).filter(Boolean))
+ ];
 
-  const services = [
-    ...new Set(
-      allLeads
-        .map(lead => lead.service)
-        .filter(Boolean)
-    )
-  ];
+ $("serviceFilter").innerHTML=
+  '<option value="">All Services</option>';
 
-  $("serviceFilter").innerHTML =
-    '<option value="">All Services</option>';
+ services.forEach(service=>{
+  const option=document.createElement("option");
+  option.value=service;
+  option.textContent=service;
+  $("serviceFilter").appendChild(option);
+ });
 
-  services.forEach(service => {
-
-    const option =
-      document.createElement("option");
-
-    option.value = service;
-    option.textContent = service;
-
-    $("serviceFilter").appendChild(option);
-  });
-
-  if (services.includes(previous)) {
-    $("serviceFilter").value = previous;
-  }
+ if(services.includes(previous)){
+  $("serviceFilter").value=previous;
+ }
 }
 
-/* WHATSAPP NUMBER */
+/* SEARCH AND FILTER */
 
-function getWhatsAppNumber(phone) {
+function applyFilters(reset=false){
+ if(reset)page=1;
 
-  const digits =
-    String(phone || "").replace(/\D/g,"");
+ const search=$("search").value.trim().toLowerCase();
+ const service=$("serviceFilter").value;
+ const status=$("statusFilter").value;
 
-  // Assumption: 10-digit numbers are Indian.
+ filtered=leads.filter(l=>{
+  const text=[
+   l.name,l.phone,l.email,l.service,l.message
+  ].join(" ").toLowerCase();
 
-  if (/^[6-9]\d{9}$/.test(digits)) {
-    return "91" + digits;
-  }
+  return text.includes(search)
+   &&(!service||l.service===service)
+   &&(!status||getStatus(l)===status);
+ });
 
-  if (/^91[6-9]\d{9}$/.test(digits)) {
-    return digits;
-  }
+ const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
 
-  return "";
+ page=Math.min(Math.max(page,1),pages);
+
+ $("pageInfo").textContent=`Page ${page} of ${pages}`;
+ $("prev").disabled=page<=1;
+ $("next").disabled=page>=pages;
+
+ render();
 }
 
-/* DISPLAY CUSTOMER CARDS */
+/* CUSTOMER CARDS */
 
-function renderLeads() {
+function render(){
+ $("list").innerHTML="";
 
-  const search =
-    $("searchInput").value
-      .trim()
-      .toLowerCase();
+ const current=filtered.slice(
+  (page-1)*pageSize,
+  page*pageSize
+ );
 
-  const service =
-    $("serviceFilter").value;
+ if(!current.length){
+  $("list").innerHTML=
+   '<div class="empty">No enquiries found.</div>';
+  return;
+ }
 
-  const filtered = allLeads.filter(lead => {
+ current.forEach((lead,index)=>{
+  const name=lead.name||"Customer";
+  const initial=Array.from(name)[0]?.toUpperCase()||"C";
+  const phone=phoneNumber(lead.phone);
 
-    const searchable = [
-      lead.name,
-      lead.phone,
-      lead.email,
-      lead.service,
-      lead.message
-    ].join(" ").toLowerCase();
+  const card=document.createElement("article");
 
-    const matchesSearch =
-      searchable.includes(search);
+  card.className="lead";
+  card.style.animationDelay=Math.min(index*.06,.5)+"s";
 
-    const matchesService =
-      !service || lead.service === service;
+  card.innerHTML=`
+   <div class="customer">
+    <div class="avatar">${escapeHTML(initial)}</div>
+    <div>
+     <h3>${escapeHTML(name)}</h3>
+     <small>${escapeHTML(dateText(lead.created_at))}</small>
+    </div>
+   </div>
 
-    return matchesSearch && matchesService;
-  });
+   <div class="detail">
+    <small>📞 Phone</small>
+    ${escapeHTML(lead.phone||"Not provided")}
+   </div>
 
-  $("list").innerHTML = "";
+   <div class="detail">
+    <small>✉ Email</small>
+    ${escapeHTML(lead.email||"Not provided")}
+   </div>
 
-  if (!filtered.length) {
-    $("list").innerHTML = `
-      <div class="empty-state">
-        <h2>No enquiries found</h2>
-        <p>Try another search or refresh the dashboard.</p>
-      </div>
-    `;
+   <div class="detail">
+    <small>⚡ Service</small>
+    <span class="service">
+     ${escapeHTML(lead.service||"Not specified")}
+    </span>
+   </div>
+
+   <div class="message">
+    <strong>CUSTOMER MESSAGE</strong>
+    ${escapeHTML(lead.message||"No message")}
+   </div>
+
+   <label class="field-label">Lead Status</label>
+   <select class="lead-status">
+    ${statuses.map(s=>
+     `<option ${s===getStatus(lead)?"selected":""}>
+       ${s}
+      </option>`
+    ).join("")}
+   </select>
+
+   <label class="field-label">Admin Notes</label>
+   <textarea class="lead-notes"
+    placeholder="Write customer notes...">${escapeHTML(lead.admin_notes||"")}</textarea>
+
+   <div class="actions">
+    ${phone?`
+     <a class="call" href="tel:+${phone}">
+      📞 Call
+     </a>
+     <a class="whatsapp"
+      href="https://wa.me/${phone}"
+      target="_blank"
+      rel="noopener noreferrer">
+      WhatsApp ↗
+     </a>`:""}
+
+    <button class="copy">📋 Copy Phone</button>
+    <button class="save">💾 Save Changes</button>
+   </div>
+
+   <div class="card-message" role="status"></div>
+  `;
+
+  const copy=card.querySelector(".copy");
+  const save=card.querySelector(".save");
+  const msg=card.querySelector(".card-message");
+
+  copy.onclick=async()=>{
+   if(!lead.phone){
+    msg.textContent="Phone number not available.";
     return;
-  }
+   }
 
-  filtered.forEach((lead,index) => {
-
-    const name = lead.name || "Customer";
-    const phone = lead.phone || "Not provided";
-    const email = lead.email || "Not provided";
-    const serviceName =
-      lead.service || "Not specified";
-    const message =
-      lead.message || "No message";
-
-    const initial =
-      Array.from(name)[0]?.toUpperCase() || "C";
-
-    const whatsapp =
-      getWhatsAppNumber(lead.phone);
-
-    const card =
-      document.createElement("article");
-
-    card.className = "lead-card";
-
-    card.style.animationDelay =
-      Math.min(index * .07,.7) + "s";
-
-    card.innerHTML = `
-
-      <div class="customer-top">
-
-        <div class="avatar">
-          ${escapeHTML(initial)}
-        </div>
-
-        <div class="customer-info">
-          <h3>${escapeHTML(name)}</h3>
-          <small>
-            ${escapeHTML(formatDate(lead.created_at))}
-          </small>
-        </div>
-
-        ${isToday(lead.created_at)
-          ? '<span class="new-badge">NEW</span>'
-          : ""}
-
-      </div>
-
-      <div class="detail-row">
-        <span class="detail-icon">📞</span>
-        <div>
-          <span class="detail-label">Phone</span>
-          ${escapeHTML(phone)}
-        </div>
-      </div>
-
-      <div class="detail-row">
-        <span class="detail-icon">✉️</span>
-        <div>
-          <span class="detail-label">Email</span>
-          ${escapeHTML(email)}
-        </div>
-      </div>
-
-      <div class="detail-row">
-        <span class="detail-icon">⚡</span>
-        <div>
-          <span class="detail-label">Service</span>
-          <span class="service-badge">
-            ${escapeHTML(serviceName)}
-          </span>
-        </div>
-      </div>
-
-      <div class="message-box">
-        <strong>Customer Message</strong>
-        ${escapeHTML(message)}
-      </div>
-
-      <div class="card-actions">
-
-        <button class="copy-btn" type="button">
-          📋 Copy Phone
-        </button>
-
-        ${whatsapp
-          ? `<a class="whatsapp-btn"
-              href="https://wa.me/${whatsapp}"
-              target="_blank"
-              rel="noopener noreferrer">
-              WhatsApp ↗
-             </a>`
-          : ""}
-
-      </div>
-
-    `;
-
-    /* COPY PHONE */
-
-    const copyButton =
-      card.querySelector(".copy-btn");
-
-    copyButton.addEventListener(
-      "click",
-      async () => {
-
-        if (!lead.phone) {
-          alert("Phone number not available.");
-          return;
-        }
-
-        try {
-          await navigator.clipboard.writeText(
-            String(lead.phone)
-          );
-
-          copyButton.textContent = "✓ Copied";
-
-          setTimeout(() => {
-            copyButton.textContent =
-              "📋 Copy Phone";
-          },2000);
-
-        } catch {
-          alert("Could not copy phone number.");
-        }
-      }
+   try{
+    await navigator.clipboard.writeText(
+     String(lead.phone)
     );
 
-    $("list").appendChild(card);
-  });
+    copy.textContent="✓ Copied";
+
+    setTimeout(()=>{
+     copy.textContent="📋 Copy Phone";
+    },1800);
+
+   }catch{
+    msg.textContent="Copy failed.";
+   }
+  };
+
+  save.onclick=async()=>{
+   if(lead.id===undefined||lead.id===null){
+    msg.textContent="Lead ID not available.";
+    return;
+   }
+
+   const status=card.querySelector(".lead-status").value;
+   const notes=card.querySelector(".lead-notes").value;
+
+   save.disabled=true;
+   save.textContent="Saving...";
+   msg.textContent="";
+
+   try{
+    const {data,error}=await db
+     .from("leads")
+     .update({
+      status:status,
+      admin_notes:notes
+     })
+     .eq("id",lead.id)
+     .select("id,status,admin_notes")
+     .maybeSingle();
+
+    if(error)throw error;
+
+    if(!data){
+     throw new Error("Update not confirmed. Check permissions.");
+    }
+
+    lead.status=data.status;
+    lead.admin_notes=data.admin_notes;
+
+    updateStats();
+    applyFilters();
+
+   }catch(error){
+    msg.textContent="Save failed: "+error.message;
+   }finally{
+    save.disabled=false;
+    save.textContent="💾 Save Changes";
+   }
+  };
+
+  $("list").appendChild(card);
+ });
 }
 
-/* BUTTON EVENTS */
+/* PAGINATION */
 
-$("searchInput").addEventListener(
-  "input",
-  renderLeads
-);
+$("prev").onclick=()=>{
+ page--;
+ applyFilters();
+};
 
-$("serviceFilter").addEventListener(
-  "change",
-  renderLeads
-);
+$("next").onclick=()=>{
+ page++;
+ applyFilters();
+};
 
-$("leadsTab").addEventListener(
-  "click",
-  loadLeads
-);
+$("search").oninput=()=>applyFilters(true);
 
-$("refreshBtn").addEventListener(
-  "click",
-  loadLeads
-);
+$("serviceFilter").onchange=()=>applyFilters(true);
 
-/* SESSION CHANGES */
+$("statusFilter").onchange=()=>applyFilters(true);
 
-db.auth.onAuthStateChange(
-  (_event,session) => {
+$("refresh").onclick=()=>loadLeads();
 
-    if (!session) {
-      $("login").hidden = false;
-      $("app").hidden = true;
-      $("logout").hidden = true;
+/* CHART */
+
+function updateChart(){
+ if(!window.Chart)return;
+
+ const labels=[];
+ const values=[];
+
+ for(let i=6;i>=0;i--){
+  const date=new Date();
+  date.setDate(date.getDate()-i);
+
+  labels.push(date.toLocaleDateString("en-IN",{
+   day:"2-digit",month:"short"
+  }));
+
+  values.push(leads.filter(l=>{
+   if(!l.created_at)return false;
+   return sameDay(new Date(l.created_at),date);
+  }).length);
+ }
+
+ if(chart){
+  chart.data.labels=labels;
+  chart.data.datasets[0].data=values;
+  chart.update();
+  return;
+ }
+
+ chart=new Chart($("chart"),{
+  type:"line",
+  data:{
+   labels:labels,
+   datasets:[{
+    label:"Enquiries",
+    data:values,
+    borderColor:"#8058ff",
+    backgroundColor:"#8058ff33",
+    pointBackgroundColor:"#22d3ee",
+    pointRadius:5,
+    tension:.4,
+    fill:true
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   scales:{
+    y:{
+     beginAtZero:true,
+     ticks:{precision:0}
     }
+   }
   }
-);
+ });
+}
 
-/* START PORTAL */
+/* NEW ENQUIRY NOTIFICATION */
+
+function notifyNew(count){
+ if("Notification" in window&&
+    Notification.permission==="granted"){
+  new Notification("Tarangi Digital",{
+   body:`${count} new enquiry received!`
+  });
+ }else{
+  $("updated").textContent=
+   `🔔 ${count} new enquiry received • `+
+   new Date().toLocaleTimeString("en-IN");
+ }
+}
+
+$("connection").addEventListener("click",async()=>{
+ if("Notification" in window&&
+    Notification.permission==="default"){
+  await Notification.requestPermission();
+ }
+});
+
+/* CSV EXPORT */
+
+function csvCell(value){
+ const text=String(value??"");
+
+ // Prevent spreadsheet formula interpretation.
+ const safe=/^[\s]*[=+\-@]/.test(text)
+  ? "'"+text : text;
+
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+
+$("export").onclick=()=>{
+ if(!filtered.length){
+  alert("No enquiries to export.");
+  return;
+ }
+
+ const rows=[
+  ["Date","Name","Phone","Email",
+   "Service","Message","Status","Admin Notes"]
+ ];
+
+ filtered.forEach(l=>{
+  rows.push([
+   dateText(l.created_at),
+   l.name,l.phone,l.email,l.service,l.message,
+   getStatus(l),l.admin_notes
+  ]);
+ });
+
+ const csv=rows.map(row=>
+  row.map(csvCell).join(",")
+ ).join("\r\n");
+
+ const blob=new Blob(
+  ["\uFEFF"+csv],
+  {type:"text/csv;charset=utf-8;"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="tarangi-enquiries.csv";
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+/* AUTO REFRESH EVERY 60 SECONDS */
+
+setInterval(()=>{
+ if(!$("app").hidden){
+  loadLeads();
+ }
+},60000);
 
 show();
-
 </script>
 
 </body>
