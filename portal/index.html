@@ -1,1200 +1,337 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Tarangi Digital | CRM 3.0</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <style>
-:root{
- --bg:#0c1531;
- --panel:#172447;
- --card:#fff;
- --text:#fff;
- --muted:#aab9d8;
- --purple:#8058ff;
- --cyan:#22d3ee;
- --line:rgba(160,180,255,.2);
- --shadow:0 15px 35px #0003;
+/* ================================
+   ULTRA PREMIUM ANIMATIONS
+================================ */
+
+/* Animated background */
+
+body {
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(120,87,255,.45),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 75%,
+            rgba(34,211,238,.25),
+            transparent 35%
+        ),
+        linear-gradient(
+            125deg,
+            #0d1730,
+            #192950,
+            #30236b,
+            #142b4a,
+            #0d1730
+        );
+
+    background-size: 200% 200%;
+
+    animation: premiumBackground 12s ease infinite;
 }
 
-*{box-sizing:border-box;margin:0;padding:0}
+@keyframes premiumBackground {
+    0% {
+        background-position: 0% 50%;
+    }
 
-[hidden]{display:none!important}
+    50% {
+        background-position: 100% 50%;
+    }
 
-body{
- min-height:100vh;
- font-family:Arial,sans-serif;
- color:var(--text);
- background:linear-gradient(125deg,#0d1b3b,#302570,#172e58,#0d1b3b);
- background-size:400% 400%;
- animation:bgMove 18s ease infinite;
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
-body.light{
- --panel:#fff;
- --text:#172442;
- --muted:#52617e;
- --line:#cbd5e1;
- --shadow:0 12px 30px #33415520;
- background:linear-gradient(135deg,#edf3ff,#e6dcff,#dff8ff);
- background-size:300% 300%;
+/* Glass header */
+
+header {
+    position: relative;
+
+    background: rgba(13,23,48,.75);
+
+    backdrop-filter: blur(20px);
+
+    border-bottom: 1px solid rgba(34,211,238,.45);
+
+    animation: headerGlow 4s ease-in-out infinite alternate;
 }
 
-@keyframes bgMove{
- 0%,100%{background-position:0% 50%}
- 50%{background-position:100% 50%}
+@keyframes headerGlow {
+    from {
+        box-shadow: 0 5px 25px rgba(120,87,255,.25);
+    }
+
+    to {
+        box-shadow: 0 5px 35px rgba(34,211,238,.25);
+    }
 }
 
-@keyframes entry{
- from{opacity:0;transform:translateY(25px)}
- to{opacity:1;transform:translateY(0)}
+/* Floating logo */
+
+.logo-icon {
+    animation:
+        logoFloat 3s ease-in-out infinite,
+        logoGlow 3s ease-in-out infinite alternate;
 }
 
-@keyframes pulse{
- 50%{opacity:.4;transform:scale(.8)}
+@keyframes logoFloat {
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
 }
 
-button,input,select,textarea{font:inherit}
+@keyframes logoGlow {
+    from {
+        box-shadow: 0 0 15px rgba(120,87,255,.5);
+    }
 
-button,a{transition:.25s ease}
-
-button{cursor:pointer}
-
-button:hover,a:hover{transform:translateY(-3px)}
-
-button:active{transform:scale(.97)}
-
-button:disabled{opacity:.5;cursor:not-allowed}
-
-header{
- position:sticky;
- top:0;
- z-index:10;
- background:var(--panel);
- border-bottom:1px solid var(--line);
- box-shadow:var(--shadow);
+    to {
+        box-shadow: 0 0 30px rgba(34,211,238,.7);
+    }
 }
 
-.header-inner{
- max-width:1350px;
- margin:auto;
- padding:15px 22px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:15px;
-}
-
-.brand{display:flex;align-items:center;gap:12px}
-
-.logo{
- width:48px;height:48px;
- display:grid;place-items:center;
- border-radius:14px;
- background:linear-gradient(135deg,var(--cyan),var(--purple));
- color:white;
- font-size:25px;font-weight:bold;
- box-shadow:0 0 22px #8058ff88;
-}
-
-.brand strong{display:block;font-size:20px}
-.brand small{font-size:10px;color:var(--muted);letter-spacing:1px}
-
-.header-actions{display:flex;gap:8px;flex-wrap:wrap}
-
-.btn{
- border:0;
- padding:11px 16px;
- border-radius:9px;
- font-weight:bold;
- color:white;
- background:linear-gradient(120deg,#6845ef,#9857ff);
- box-shadow:0 5px 15px #8058ff55;
-}
-
-.btn:hover{box-shadow:0 0 22px #8058ff99}
-
-.outline{
- background:transparent;
- color:var(--text);
- border:1px solid var(--purple);
- box-shadow:none;
-}
-
-.danger{background:linear-gradient(120deg,#f43f70,#db2777)}
-
-main{
- max-width:1350px;
- margin:auto;
- padding:35px 22px;
-}
-
-.heading{margin-bottom:25px;animation:entry .6s ease}
-
-.heading h1{
- font-size:clamp(27px,4vw,42px);
- background:linear-gradient(90deg,#b9a3ff,#22d3ee,#b9a3ff);
- background-size:200%;
- color:transparent;
- background-clip:text;
- -webkit-background-clip:text;
- animation:bgMove 6s linear infinite;
-}
-
-.heading p{color:var(--muted);margin-top:8px}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:16px;
- margin-bottom:24px;
-}
-
-.stat{
- background:var(--panel);
- border:1px solid var(--line);
- border-radius:17px;
- padding:22px;
- box-shadow:var(--shadow);
- animation:entry .7s ease both;
- transition:.3s;
-}
-
-.stat:hover{
- transform:translateY(-6px);
- border-color:var(--cyan);
- box-shadow:0 10px 30px #22d3ee44;
-}
-
-.stat:nth-child(2){animation-delay:.1s}
-.stat:nth-child(3){animation-delay:.2s}
-.stat:nth-child(4){animation-delay:.3s}
-
-.stat-top{
- display:flex;
- justify-content:space-between;
- align-items:center;
- font-size:14px;
- color:var(--muted);
-}
-
-.stat-icon{
- padding:10px;
- border-radius:10px;
- background:#8058ff30;
- font-size:20px;
-}
-
-.stat h2{font-size:32px;margin-top:12px}
-
-.stat small{display:block;color:var(--muted);margin-top:7px}
-
-.analytics{
- background:var(--panel);
- border:1px solid var(--line);
- border-radius:17px;
- padding:22px;
- margin-bottom:24px;
- box-shadow:var(--shadow);
-}
-
-.analytics h2{font-size:21px;margin-bottom:5px}
-.analytics p{font-size:13px;color:var(--muted);margin-bottom:16px}
-
-.chart-wrap{
- position:relative;
- height:230px;
-}
-
-.toolbar{
- display:flex;
- flex-wrap:wrap;
- gap:10px;
- margin-bottom:22px;
-}
-
-.toolbar input,.toolbar select{
- padding:12px 14px;
- border-radius:9px;
- border:1px solid var(--line);
- background:var(--panel);
- color:var(--text);
- outline:none;
-}
-
-.toolbar input{flex:1;min-width:220px}
-
-.toolbar input:focus,.toolbar select:focus{
- border-color:var(--cyan);
- box-shadow:0 0 15px #22d3ee33;
-}
-
-.section-title{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- margin-bottom:16px;
-}
-
-.section-title h2{font-size:24px}
-
-.connection{
- display:flex;
- align-items:center;
- gap:7px;
- font-size:12px;
- color:#4ade80;
-}
-
-.connection:before{
- content:"";
- width:8px;height:8px;
- border-radius:50%;
- background:#4ade80;
- animation:pulse 1.5s infinite;
-}
-
-#updated{
- font-size:12px;
- color:var(--muted);
- margin-bottom:15px;
-}
-
-#list{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:18px;
-}
-
-.lead{
- min-width:0;
- padding:21px;
- border-radius:17px;
- background:linear-gradient(145deg,#fff,#edf2ff);
- color:#182442;
- border:2px solid transparent;
- box-shadow:var(--shadow);
- animation:entry .55s ease both;
- transition:.3s;
-}
-
-.lead:hover{
- transform:translateY(-7px);
- border-color:#a78bfa;
- box-shadow:0 18px 35px #8058ff55;
-}
-
-.customer{
- display:flex;
- align-items:center;
- gap:10px;
- margin-bottom:18px;
-}
-
-.avatar{
- width:48px;height:48px;
- flex-shrink:0;
- display:grid;place-items:center;
- border-radius:13px;
- color:white;
- font-size:21px;
- font-weight:bold;
- background:linear-gradient(135deg,#8058ff,#3b82f6);
-}
-
-.customer h3{font-size:18px;overflow-wrap:anywhere}
-.customer small{font-size:11px;color:#64748b}
-
-.detail{
- padding:10px 0;
- border-bottom:1px solid #dce3f2;
- font-size:14px;
- overflow-wrap:anywhere;
-}
-
-.detail small{display:block;color:#64748b;margin-bottom:4px}
-
-.service{
- display:inline-block;
- padding:5px 10px;
- border-radius:20px;
- background:#eee7ff;
- color:#7041e5;
- font-size:12px;
- font-weight:bold;
-}
-
-.message{
- background:#e8eefb;
- padding:12px;
- margin:15px 0;
- border-radius:9px;
- overflow-wrap:anywhere;
- font-size:14px;
-}
-
-.message strong{
- display:block;
- font-size:11px;
- color:#64748b;
- margin-bottom:5px;
-}
-
-.field-label{
- display:block;
- font-size:12px;
- font-weight:bold;
- margin:12px 0 6px;
-}
-
-.lead select,.lead textarea{
- width:100%;
- padding:10px;
- border:1px solid #cbd5e1;
- border-radius:8px;
- color:#172442;
- background:white;
- outline:none;
-}
-
-.lead textarea{resize:vertical;min-height:75px}
-
-.actions{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:8px;
- margin-top:14px;
-}
-
-.actions button,.actions a{
- display:block;
- text-align:center;
- padding:10px 5px;
- border-radius:8px;
- border:0;
- font-size:13px;
- font-weight:bold;
- text-decoration:none;
-}
-
-.call{background:#e0e7ff;color:#4338ca}
-.whatsapp{background:#16a34a;color:white}
-.copy{background:#eee7ff;color:#7041e5}
-.save{background:#8058ff;color:white}
-
-.card-message{
- min-height:16px;
- margin-top:8px;
- font-size:12px;
- color:#475569;
-}
-
-.empty{
- grid-column:1/-1;
- text-align:center;
- padding:45px 15px;
- background:var(--panel);
- border:1px dashed var(--line);
- border-radius:15px;
- color:var(--muted);
-}
-
-.pagination{
- display:flex;
- justify-content:center;
- align-items:center;
- gap:15px;
- margin-top:25px;
-}
-
-#login{
- max-width:440px;
- margin:65px auto;
- padding:35px;
- background:var(--panel);
- border:1px solid var(--line);
- border-radius:24px;
- box-shadow:var(--shadow);
- animation:entry .7s ease;
-}
-
-#login h1{text-align:center}
-#login p{text-align:center;color:var(--muted);margin:10px 0 25px}
-
-#login label{display:block;margin:12px 0 6px}
-
-#login input{
- width:100%;
- padding:13px;
- border-radius:9px;
- border:1px solid var(--line);
- background:var(--panel);
- color:var(--text);
-}
-
-#login button{width:100%;margin-top:20px}
-
-#loginError{color:#f87171;margin-top:12px;font-size:14px}
-
-footer{
- text-align:center;
- padding:30px;
- color:var(--muted);
- font-size:13px;
-}
-
-@media(max-width:1000px){
- #list{grid-template-columns:repeat(2,minmax(0,1fr))}
- .stats{grid-template-columns:repeat(2,1fr)}
-}
-
-@media(max-width:650px){
- main{padding:25px 14px}
- .header-inner{padding:12px}
- .brand strong{font-size:16px}
- .brand small{font-size:8px}
- .logo{width:38px;height:38px}
- .header-actions{gap:5px}
- .header-actions button{padding:8px;font-size:11px}
- .stats{gap:10px}
- .stat{padding:15px}
- .stat h2{font-size:25px}
- .stat-top{font-size:12px}
- #list{grid-template-columns:1fr}
- .toolbar input,.toolbar select{width:100%}
- .chart-wrap{height:200px}
- #login{margin:40px auto;padding:24px}
-}
-
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{
-  animation:none!important;
-  transition:none!important;
- }
-}
-</style>
-</head>
-
-<body>
-
-<header>
- <div class="header-inner">
-  <div class="brand">
-   <div class="logo">T</div>
-   <div>
-    <strong>Tarangi Portal</strong>
-    <small>DIGITAL CRM 3.0</small>
-   </div>
-  </div>
-
-  <div class="header-actions">
-   <button id="themeBtn" class="btn outline">☀ Light</button>
-   <button id="logout" class="btn danger" hidden>Log out</button>
-  </div>
- </div>
-</header>
-
-<main>
-
-<form id="login" hidden>
- <h1>Welcome Back</h1>
- <p>Sign in to manage customer enquiries</p>
-
- <label for="email">Email Address</label>
- <input id="email" type="email" autocomplete="username" required>
-
- <label for="password">Password</label>
- <input id="password" type="password" autocomplete="current-password" required>
-
- <button class="btn" type="submit">Sign In →</button>
- <div id="loginError" role="alert"></div>
-</form>
-
-<div id="app" hidden>
-
- <div class="heading">
-  <h1>Enquiry Dashboard 3.0</h1>
-  <p>Manage, track and grow your customer enquiries.</p>
- </div>
-
- <div class="stats">
-  <div class="stat">
-   <div class="stat-top">Total Enquiries <span class="stat-icon">📊</span></div>
-   <h2 id="total">0</h2>
-   <small>All loaded enquiries</small>
-  </div>
-
-  <div class="stat">
-   <div class="stat-top">Today's Enquiries <span class="stat-icon">📅</span></div>
-   <h2 id="today">0</h2>
-   <small>Received today</small>
-  </div>
-
-  <div class="stat">
-   <div class="stat-top">Interested Leads <span class="stat-icon">🔥</span></div>
-   <h2 id="interested">0</h2>
-   <small>Potential customers</small>
-  </div>
-
-  <div class="stat">
-   <div class="stat-top">Completed Leads <span class="stat-icon">✅</span></div>
-   <h2 id="completed">0</h2>
-   <small>Marked completed</small>
-  </div>
- </div>
-
- <div class="analytics">
-  <h2>📈 Enquiry Analytics</h2>
-  <p>Last 7 calendar days</p>
-  <div class="chart-wrap">
-   <canvas id="chart"></canvas>
-  </div>
- </div>
-
- <div class="toolbar">
-  <input id="search" type="search"
-   placeholder="🔍 Search customer, phone, email...">
-
-  <select id="serviceFilter">
-   <option value="">All Services</option>
-  </select>
-
-  <select id="statusFilter">
-   <option value="">All Status</option>
-   <option>New</option>
-   <option>Contacted</option>
-   <option>Interested</option>
-   <option>Completed</option>
-  </select>
-
-  <button id="refresh" class="btn outline">↻ Refresh</button>
-  <button id="export" class="btn">📥 Export CSV</button>
- </div>
-
- <div class="section-title">
-  <h2>Customer Enquiries</h2>
-  <span class="connection" id="connection">Connected</span>
- </div>
-
- <div id="updated"></div>
-
- <section id="list" aria-live="polite"></section>
-
- <div class="pagination">
-  <button id="prev" class="btn outline">← Previous</button>
-  <span id="pageInfo">Page 1</span>
-  <button id="next" class="btn outline">Next →</button>
- </div>
-
-</div>
-
-</main>
-
-<footer>
- © <span id="year"></span> Tarangi Digital • CRM 3.0
-</footer>
-
-<script>
-const SUPABASE_URL =
- "https://rwumewznxzuoirqgydqr.supabase.co";
-
-const SUPABASE_KEY =
- "sb_publishable_wntFQoBIbllZVIPioCEalg_iMcHcPoL";
-
-const db = window.supabase.createClient(
- SUPABASE_URL,SUPABASE_KEY
-);
-
-const $ = id => document.getElementById(id);
-
-const statuses = [
- "New","Contacted","Interested","Completed"
-];
-
-let leads = [];
-let filtered = [];
-let page = 1;
-let chart = null;
-let initialLoad = true;
-const pageSize = 9;
-
-$("year").textContent = new Date().getFullYear();
-
-function escapeHTML(value){
- const el = document.createElement("span");
- el.textContent = String(value ?? "");
- return el.innerHTML;
-}
-
-function dateText(value){
- if(!value)return "No date";
- const d = new Date(value);
- if(Number.isNaN(d.getTime()))return "No date";
- return d.toLocaleString("en-IN",{
-  day:"2-digit",month:"short",year:"numeric",
-  hour:"2-digit",minute:"2-digit"
- });
-}
-
-function sameDay(a,b){
- return a.toDateString()===b.toDateString();
-}
-
-function getStatus(lead){
- return statuses.includes(lead.status)
-  ? lead.status : "New";
-}
-
-function phoneNumber(value){
- const digits=String(value||"").replace(/\D/g,"");
-
- if(/^[6-9]\d{9}$/.test(digits))return "91"+digits;
- if(/^91[6-9]\d{9}$/.test(digits))return digits;
-
- return "";
-}
-
-/* THEME */
-
-function applyTheme(light){
- document.body.classList.toggle("light",light);
- $("themeBtn").textContent=light?"🌙 Dark":"☀ Light";
- localStorage.setItem("tarangiTheme",light?"light":"dark");
-}
-
-applyTheme(localStorage.getItem("tarangiTheme")==="light");
-
-$("themeBtn").onclick=()=>{
- applyTheme(!document.body.classList.contains("light"));
-};
-
-/* AUTH */
-
-async function show(){
- const {data,error}=await db.auth.getSession();
-
- const session=data?.session;
-
- $("login").hidden=!!session;
- $("app").hidden=!session;
- $("logout").hidden=!session;
-
- if(error){
-  $("loginError").textContent="Session check failed.";
-  return;
- }
-
- if(session){
-  initialLoad=true;
-  await loadLeads();
- }else{
-  leads=[];
-  filtered=[];
-  $("list").innerHTML="";
- }
-}
-
-$("login").onsubmit=async event=>{
- event.preventDefault();
-
- const button=$("login").querySelector("button");
- button.disabled=true;
- button.textContent="Signing in...";
- $("loginError").textContent="";
-
- try{
-  const {error}=await db.auth.signInWithPassword({
-   email:$("email").value.trim(),
-   password:$("password").value
-  });
-
-  if(error){
-   $("loginError").textContent=error.message;
-   return;
-  }
-
-  $("password").value="";
-  await show();
-
- }catch(error){
-  $("loginError").textContent="Login failed. Try again.";
- }finally{
-  button.disabled=false;
-  button.textContent="Sign In →";
- }
-};
-
-$("logout").onclick=async()=>{
- const {error}=await db.auth.signOut();
-
- if(error){
-  alert("Logout failed: "+error.message);
-  return;
- }
-
- $("search").value="";
- $("statusFilter").value="";
- $("serviceFilter").value="";
-
- await show();
-};
-
-db.auth.onAuthStateChange((_event,session)=>{
- if(!session){
-  $("login").hidden=false;
-  $("app").hidden=true;
-  $("logout").hidden=true;
- }
-});
-
-/* LOAD ENQUIRIES */
-
-async function loadLeads(){
- $("connection").textContent="Loading";
-
- try{
-  const oldIds=new Set(leads.map(l=>String(l.id)));
-
-  const {data,error}=await db
-   .from("leads")
-   .select("*")
-   .order("created_at",{ascending:false});
-
-  if(error)throw error;
-
-  const incoming=data||[];
-
-  const newCount=incoming.filter(
-   l=>!oldIds.has(String(l.id))
-  ).length;
-
-  leads=incoming;
-
-  updateStats();
-  updateServices();
-  applyFilters();
-  updateChart();
-
-  $("connection").textContent="Connected";
-
-  $("updated").textContent=
-   "Last updated: "+
-   new Date().toLocaleTimeString("en-IN");
-
-  if(!initialLoad&&newCount>0){
-   notifyNew(newCount);
-  }
-
-  initialLoad=false;
-
- }catch(error){
-  $("connection").textContent="Load failed";
-
-  $("list").innerHTML=
-   '<div class="empty">Unable to load enquiries. Check connection and refresh.</div>';
-
-  console.error(error);
- }
-}
-
-/* COUNTERS */
-
-function updateStats(){
- $("total").textContent=leads.length;
-
- $("today").textContent=leads.filter(l=>{
-  if(!l.created_at)return false;
-  return sameDay(new Date(l.created_at),new Date());
- }).length;
-
- $("interested").textContent=
-  leads.filter(l=>getStatus(l)==="Interested").length;
-
- $("completed").textContent=
-  leads.filter(l=>getStatus(l)==="Completed").length;
-}
-
-/* SERVICE FILTER */
-
-function updateServices(){
- const previous=$("serviceFilter").value;
-
- const services=[
-  ...new Set(leads.map(l=>l.service).filter(Boolean))
- ];
-
- $("serviceFilter").innerHTML=
-  '<option value="">All Services</option>';
-
- services.forEach(service=>{
-  const option=document.createElement("option");
-  option.value=service;
-  option.textContent=service;
-  $("serviceFilter").appendChild(option);
- });
-
- if(services.includes(previous)){
-  $("serviceFilter").value=previous;
- }
-}
-
-/* SEARCH AND FILTER */
-
-function applyFilters(reset=false){
- if(reset)page=1;
-
- const search=$("search").value.trim().toLowerCase();
- const service=$("serviceFilter").value;
- const status=$("statusFilter").value;
-
- filtered=leads.filter(l=>{
-  const text=[
-   l.name,l.phone,l.email,l.service,l.message
-  ].join(" ").toLowerCase();
-
-  return text.includes(search)
-   &&(!service||l.service===service)
-   &&(!status||getStatus(l)===status);
- });
-
- const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
-
- page=Math.min(Math.max(page,1),pages);
-
- $("pageInfo").textContent=`Page ${page} of ${pages}`;
- $("prev").disabled=page<=1;
- $("next").disabled=page>=pages;
-
- render();
-}
-
-/* CUSTOMER CARDS */
-
-function render(){
- $("list").innerHTML="";
-
- const current=filtered.slice(
-  (page-1)*pageSize,
-  page*pageSize
- );
-
- if(!current.length){
-  $("list").innerHTML=
-   '<div class="empty">No enquiries found.</div>';
-  return;
- }
-
- current.forEach((lead,index)=>{
-  const name=lead.name||"Customer";
-  const initial=Array.from(name)[0]?.toUpperCase()||"C";
-  const phone=phoneNumber(lead.phone);
-
-  const card=document.createElement("article");
-
-  card.className="lead";
-  card.style.animationDelay=Math.min(index*.06,.5)+"s";
-
-  card.innerHTML=`
-   <div class="customer">
-    <div class="avatar">${escapeHTML(initial)}</div>
-    <div>
-     <h3>${escapeHTML(name)}</h3>
-     <small>${escapeHTML(dateText(lead.created_at))}</small>
-    </div>
-   </div>
-
-   <div class="detail">
-    <small>📞 Phone</small>
-    ${escapeHTML(lead.phone||"Not provided")}
-   </div>
-
-   <div class="detail">
-    <small>✉ Email</small>
-    ${escapeHTML(lead.email||"Not provided")}
-   </div>
-
-   <div class="detail">
-    <small>⚡ Service</small>
-    <span class="service">
-     ${escapeHTML(lead.service||"Not specified")}
-    </span>
-   </div>
-
-   <div class="message">
-    <strong>CUSTOMER MESSAGE</strong>
-    ${escapeHTML(lead.message||"No message")}
-   </div>
-
-   <label class="field-label">Lead Status</label>
-   <select class="lead-status">
-    ${statuses.map(s=>
-     `<option ${s===getStatus(lead)?"selected":""}>
-       ${s}
-      </option>`
-    ).join("")}
-   </select>
-
-   <label class="field-label">Admin Notes</label>
-   <textarea class="lead-notes"
-    placeholder="Write customer notes...">${escapeHTML(lead.admin_notes||"")}</textarea>
-
-   <div class="actions">
-    ${phone?`
-     <a class="call" href="tel:+${phone}">
-      📞 Call
-     </a>
-     <a class="whatsapp"
-      href="https://wa.me/${phone}"
-      target="_blank"
-      rel="noopener noreferrer">
-      WhatsApp ↗
-     </a>`:""}
-
-    <button class="copy">📋 Copy Phone</button>
-    <button class="save">💾 Save Changes</button>
-   </div>
-
-   <div class="card-message" role="status"></div>
-  `;
-
-  const copy=card.querySelector(".copy");
-  const save=card.querySelector(".save");
-  const msg=card.querySelector(".card-message");
-
-  copy.onclick=async()=>{
-   if(!lead.phone){
-    msg.textContent="Phone number not available.";
-    return;
-   }
-
-   try{
-    await navigator.clipboard.writeText(
-     String(lead.phone)
+/* Animated dashboard heading */
+
+.dashboard-title h1 {
+    background: linear-gradient(
+        90deg,
+        #ffffff,
+        #a5b4fc,
+        #67e8f9,
+        #ffffff
     );
 
-    copy.textContent="✓ Copied";
+    background-size: 250% auto;
 
-    setTimeout(()=>{
-     copy.textContent="📋 Copy Phone";
-    },1800);
+    color: #ffffff;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 
-   }catch{
-    msg.textContent="Copy failed.";
-   }
-  };
+    animation: headingShine 5s linear infinite;
+}
 
-  save.onclick=async()=>{
-   if(lead.id===undefined||lead.id===null){
-    msg.textContent="Lead ID not available.";
-    return;
-   }
+@keyframes headingShine {
+    to {
+        background-position: 250% center;
+    }
+}
 
-   const status=card.querySelector(".lead-status").value;
-   const notes=card.querySelector(".lead-notes").value;
+/* Animated light cards */
 
-   save.disabled=true;
-   save.textContent="Saving...";
-   msg.textContent="";
+#list article {
+    position: relative;
 
-   try{
-    const {data,error}=await db
-     .from("leads")
-     .update({
-      status:status,
-      admin_notes:notes
-     })
-     .eq("id",lead.id)
-     .select("id,status,admin_notes")
-     .maybeSingle();
+    overflow: hidden;
 
-    if(error)throw error;
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #edf3ff,
+        #f5f3ff
+    );
 
-    if(!data){
-     throw new Error("Update not confirmed. Check permissions.");
+    border-left: 5px solid #7857ff;
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.25),
+        0 0 15px rgba(120,87,255,.12);
+
+    animation: cardEntry .7s ease both;
+
+    transition:
+        transform .4s cubic-bezier(.2,.8,.2,1),
+        box-shadow .4s ease,
+        border-color .4s ease;
+}
+
+/* One by one card entry */
+
+#list article:nth-child(1) {
+    animation-delay: .1s;
+}
+
+#list article:nth-child(2) {
+    animation-delay: .2s;
+}
+
+#list article:nth-child(3) {
+    animation-delay: .3s;
+}
+
+#list article:nth-child(4) {
+    animation-delay: .4s;
+}
+
+#list article:nth-child(5) {
+    animation-delay: .5s;
+}
+
+@keyframes cardEntry {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.97);
     }
 
-    lead.status=data.status;
-    lead.admin_notes=data.admin_notes;
-
-    updateStats();
-    applyFilters();
-
-   }catch(error){
-    msg.textContent="Save failed: "+error.message;
-   }finally{
-    save.disabled=false;
-    save.textContent="💾 Save Changes";
-   }
-  };
-
-  $("list").appendChild(card);
- });
-}
-
-/* PAGINATION */
-
-$("prev").onclick=()=>{
- page--;
- applyFilters();
-};
-
-$("next").onclick=()=>{
- page++;
- applyFilters();
-};
-
-$("search").oninput=()=>applyFilters(true);
-
-$("serviceFilter").onchange=()=>applyFilters(true);
-
-$("statusFilter").onchange=()=>applyFilters(true);
-
-$("refresh").onclick=()=>loadLeads();
-
-/* CHART */
-
-function updateChart(){
- if(!window.Chart)return;
-
- const labels=[];
- const values=[];
-
- for(let i=6;i>=0;i--){
-  const date=new Date();
-  date.setDate(date.getDate()-i);
-
-  labels.push(date.toLocaleDateString("en-IN",{
-   day:"2-digit",month:"short"
-  }));
-
-  values.push(leads.filter(l=>{
-   if(!l.created_at)return false;
-   return sameDay(new Date(l.created_at),date);
-  }).length);
- }
-
- if(chart){
-  chart.data.labels=labels;
-  chart.data.datasets[0].data=values;
-  chart.update();
-  return;
- }
-
- chart=new Chart($("chart"),{
-  type:"line",
-  data:{
-   labels:labels,
-   datasets:[{
-    label:"Enquiries",
-    data:values,
-    borderColor:"#8058ff",
-    backgroundColor:"#8058ff33",
-    pointBackgroundColor:"#22d3ee",
-    pointRadius:5,
-    tension:.4,
-    fill:true
-   }]
-  },
-  options:{
-   responsive:true,
-   maintainAspectRatio:false,
-   scales:{
-    y:{
-     beginAtZero:true,
-     ticks:{precision:0}
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
-   }
-  }
- });
 }
 
-/* NEW ENQUIRY NOTIFICATION */
+/* Moving shine on cards */
 
-function notifyNew(count){
- if("Notification" in window&&
-    Notification.permission==="granted"){
-  new Notification("Tarangi Digital",{
-   body:`${count} new enquiry received!`
-  });
- }else{
-  $("updated").textContent=
-   `🔔 ${count} new enquiry received • `+
-   new Date().toLocaleTimeString("en-IN");
- }
+#list article::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: -100%;
+
+    width: 60%;
+    height: 100%;
+
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(120,87,255,.12),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+
+    transition: left .7s ease;
+
+    pointer-events: none;
 }
 
-$("connection").addEventListener("click",async()=>{
- if("Notification" in window&&
-    Notification.permission==="default"){
-  await Notification.requestPermission();
- }
-});
-
-/* CSV EXPORT */
-
-function csvCell(value){
- const text=String(value??"");
-
- // Prevent spreadsheet formula interpretation.
- const safe=/^[\s]*[=+\-@]/.test(text)
-  ? "'"+text : text;
-
- return '"'+safe.replace(/"/g,'""')+'"';
+#list article:hover::before {
+    left: 150%;
 }
 
-$("export").onclick=()=>{
- if(!filtered.length){
-  alert("No enquiries to export.");
-  return;
- }
+/* Card hover */
 
- const rows=[
-  ["Date","Name","Phone","Email",
-   "Service","Message","Status","Admin Notes"]
- ];
+#list article:hover {
+    transform: translateY(-8px) scale(1.015);
 
- filtered.forEach(l=>{
-  rows.push([
-   dateText(l.created_at),
-   l.name,l.phone,l.email,l.service,l.message,
-   getStatus(l),l.admin_notes
-  ]);
- });
+    border-left-color: #22d3ee;
 
- const csv=rows.map(row=>
-  row.map(csvCell).join(",")
- ).join("\r\n");
+    box-shadow:
+        0 20px 45px rgba(0,0,0,.3),
+        0 0 28px rgba(34,211,238,.35);
+}
 
- const blob=new Blob(
-  ["\uFEFF"+csv],
-  {type:"text/csv;charset=utf-8;"}
- );
+/* Animated premium buttons */
 
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
+button {
+    background: linear-gradient(
+        110deg,
+        #6246ea,
+        #7857ff,
+        #a855f7,
+        #7857ff
+    );
 
- a.href=url;
- a.download="tarangi-enquiries.csv";
- a.click();
+    background-size: 250% 250%;
 
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+    animation: buttonGradient 4s ease infinite;
 
-/* AUTO REFRESH EVERY 60 SECONDS */
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+}
 
-setInterval(()=>{
- if(!$("app").hidden){
-  loadLeads();
- }
-},60000);
+@keyframes buttonGradient {
+    0%,100% {
+        background-position: 0% 50%;
+    }
 
-show();
-</script>
+    50% {
+        background-position: 100% 50%;
+    }
+}
 
-</body>
-</html>
+button:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 8px 25px rgba(120,87,255,.55),
+        0 0 18px rgba(34,211,238,.4);
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+/* Premium login box */
+
+#login {
+    position: relative;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #edf3ff,
+        #f5f3ff
+    );
+
+    border: 2px solid #a5b4fc;
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.35),
+        0 0 30px rgba(120,87,255,.25);
+
+    animation: loginEntry .7s ease both;
+}
+
+@keyframes loginEntry {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Input glow */
+
+input:focus {
+    border-color: #7857ff;
+
+    box-shadow:
+        0 0 0 4px rgba(120,87,255,.15),
+        0 0 18px rgba(120,87,255,.25);
+
+    transform: translateY(-2px);
+}
+
+/* Mobile */
+
+@media(max-width:768px) {
+    #list article:hover {
+        transform: translateY(-4px);
+    }
+}
+
+/* Accessibility */
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
