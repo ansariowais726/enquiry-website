@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarangi Digital</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Tarangi Digital</strong>
+  <nav><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="portal/">Portal</a></nav>
+</header>
+<main>
+  <section id="home" class="hero">
+    <h1>Make your small business easy to find online</h1>
+    <p>Websites, social media and ads for local shops and startups.</p>
+    <a class="btn" href="#contact">Send an enquiry</a>
+  </section>
+  <section id="about">
+    <h2>About us</h2>
+    <p>Tarangi Digital is a made-up studio created for this demo project. We help small teams explain what they do in plain words and reach nearby customers.</p>
+  </section>
+  <section id="services">
+    <h2>Services</h2>
+    <dl>
+      <dt>Website design</dt><dd>Fast pages that work on phones and laptops.</dd>
+      <dt>Social media</dt><dd>A monthly content plan, posts and replies.</dd>
+      <dt>Online ads</dt><dd>Small-budget campaigns with clear reports.</dd>
+    </dl>
+  </section>
+  <section id="contact">
+    <h2>Contact</h2>
+    <form id="form" novalidate>
+      <label>Name<input name="name" autocomplete="name" maxlength="80"><small></small></label>
+      <label>Phone<input name="phone" type="tel" placeholder="10-digit mobile number" maxlength="10"><small></small></label>
+      <label>Email<input name="email" type="email" maxlength="120"><small></small></label>
+      <label>Service<select name="service">
+        <option value="">Choose a service</option>
+        <option>Website design</option><option>Social media</option><option>Online ads</option>
+      </select><small></small></label>
+      <label>Message<textarea name="message" rows="4" maxlength="500"></textarea><small></small></label>
+      <input class="trap" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn">Send enquiry</button>
+      <p id="status" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer>Demo website. Tarangi Digital is not a real company.</footer>
+<script src="script.js"></script>
+</body>
+</html>
