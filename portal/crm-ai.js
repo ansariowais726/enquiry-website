@@ -416,5 +416,44 @@ document.getElementById("smartFollowup").style.display =
                 "Copy unavailable. Please select and copy the message manually.";
         }
     };
+document.getElementById("smartFollowup").onclick = async () => {
 
+    if (!currentLeadId) {
+        alert("Lead select karo.");
+        return;
+    }
+
+    const nextDate = new Date();
+
+    nextDate.setHours(
+        nextDate.getHours() + suggestedHours
+    );
+
+    const confirmSave = confirm(
+        "Follow-up save karna hai?\n" +
+        "Existing follow-up bhi replace ho sakta hai."
+    );
+
+    if (!confirmSave) return;
+
+    const { data, error } = await db
+        .from("leads")
+        .update({
+            followup_at: nextDate.toISOString(),
+            followup_note: "Smart Assist suggested follow-up",
+            followup_done: false
+        })
+        .eq("id", currentLeadId)
+        .select("id");
+
+    if (error || !data?.length) {
+        alert("Follow-up save nahi hua.");
+        return;
+    }
+
+    alert("Follow-up successfully saved!");
+
+    document.getElementById("smartFollowup")
+        .style.display = "none";
+};
 })();
