@@ -151,6 +151,18 @@
     const copyBtn = panel.querySelector("#smartCopy");
 
     let generatedMessage = "";
+   window.addEventListener("crm-smart-lead", function (event) {
+
+    const lead = event.detail;
+
+    input.value =
+        "Service: " + lead.service +
+        "\nClient enquiry: " + lead.message;
+
+    panel.style.display = "block";
+
+    input.focus();
+});
 
     button.addEventListener("click", function () {
 
