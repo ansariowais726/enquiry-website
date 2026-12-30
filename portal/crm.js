@@ -764,14 +764,24 @@ async function profile(id){
                 {
                     detail:{
 
-                        name:
-                        l.name || 'Customer',
+                       detail:{
 
-                        service:
-                        l.service || '',
+    id:
+    l.id,
 
-                        message:
-                        l.message || ''
+    name:
+    l.name || 'Customer',
+
+    service:
+    l.service || '',
+
+    message:
+    l.message || '',
+
+    followup_at:
+    l.followup_at || null
+
+}
 
                     }
                 }
