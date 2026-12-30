@@ -69,6 +69,32 @@ async function profile(id){
   <textarea id="dNt" placeholder="Private note"></textarea><div class="crm-row"><button class="primary-btn" id="dAdd">Add note</button><button class="outline-btn" id="dX">Close</button></div>
   <h3>Activity Timeline</h3>${error?esc(error.message):data.map(a=>`<p><small>${esc(formatDate(a.created_at))}, ${esc(who(a.actor))}</small><br>${esc(a.body)}</p>`).join('')}<p><small>${esc(formatDate(l.created_at))}</small><br>Enquiry received</p>`;
   if(!d.open)d.showModal();
+    // Smart Assist - Selected Client
+  const smartOpen = document.createElement("button");
+
+  smartOpen.type = "button";
+  smartOpen.className = "outline-btn";
+  smartOpen.textContent = "✨ Smart Assist";
+
+  d.insertBefore(
+    smartOpen,
+    d.querySelector("#dX")
+  );
+
+  smartOpen.onclick = () => {
+
+    window.dispatchEvent(
+      new CustomEvent("crm-smart-lead", {
+        detail: {
+          name: l.name || "Customer",
+          service: l.service || "",
+          message: l.message || ""
+        }
+      })
+    );
+
+    d.close();
+  };
   $('dSt').onchange=e=>save(l.id,{status:e.target.value});
   if($('dAs'))$('dAs').onchange=e=>save(l.id,{assigned_to:e.target.value||null});
   $('dFs').onclick=()=>$('dAt').value&&save(l.id,{followup_at:new Date($('dAt').value).toISOString(),followup_note:$('dFn').value,followup_done:false});
