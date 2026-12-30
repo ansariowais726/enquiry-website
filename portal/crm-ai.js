@@ -129,9 +129,7 @@
         </button>
 
         <div id="smartResult"></div>
-        <button id="smartFollowup" style="display:none; width:100%; margin-top:10px; padding:10px; background:#7857ff; color:white; border:none; border-radius:8px; cursor:pointer;">
-    Set Follow-up in CRM
-</button>
+        
         <button id="smartFollowup"
         class="smartAction"
         type="button"
