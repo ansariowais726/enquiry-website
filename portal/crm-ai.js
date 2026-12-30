@@ -135,6 +135,12 @@
         </button>
 
         <div id="smartResult"></div>
+        <button id="smartPriority"
+        class="smartAction"
+        type="button"
+        hidden>
+    🎯 Apply Suggested Priority
+</button>
         
         <button id="smartFollowup"
         class="smartAction"
@@ -165,7 +171,7 @@
     let generatedMessage = "";
    let currentLeadId = null;
 let suggestedHours = 24;
-
+let suggestedPriority = "Medium";
     /* AUTO CLIENT ENQUIRY */
 
     window.addEventListener(
@@ -403,6 +409,14 @@ Team Tarangi Digital`;
         );
 
         copyBtn.hidden = false;
+       suggestedPriority = urgent ? "High" : "Medium";
+
+const priorityBtn = panel.querySelector("#smartPriority");
+
+priorityBtn.hidden = !currentLeadId;
+
+priorityBtn.style.display =
+    currentLeadId ? "block" : "none";
        suggestedHours = urgent ? 2 : 24;
 
 const followBtn = panel.querySelector("#smartFollowup");
@@ -412,7 +426,56 @@ followBtn.hidden = !currentLeadId;
 followBtn.style.display =
     currentLeadId ? "block" : "none";
     };
+/* APPLY PRIORITY */
 
+panel.querySelector("#smartPriority").onclick = async function () {
+
+    if (!currentLeadId) {
+        alert("Lead select karo.");
+        return;
+    }
+
+    if (!confirm("Priority " + suggestedPriority + " set karni hai?")) {
+        return;
+    }
+
+    const priorityBtn = this;
+    priorityBtn.disabled = true;
+
+    try {
+
+        const { data, error } = await db
+            .from("leads")
+            .update({
+                priority: suggestedPriority
+            })
+            .eq("id", currentLeadId)
+            .select("id, priority");
+
+        if (error) {
+            alert("Database error: " + error.message);
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            alert("Priority update nahi hui.");
+            return;
+        }
+
+        alert("Priority successfully saved: " + data[0].priority);
+
+        priorityBtn.hidden = true;
+        priorityBtn.style.display = "none";
+
+    } catch (error) {
+
+        alert("Error: " + error.message);
+
+    } finally {
+
+        priorityBtn.disabled = false;
+    }
+};
     /* COPY MESSAGE */
 
     copyBtn.onclick = async function () {
