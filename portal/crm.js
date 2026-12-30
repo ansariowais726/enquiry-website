@@ -19,6 +19,15 @@ let seen = null;
 let ready = false;
 let view = 'cards';
 
+    /* SMART ASSIST - CRM AUTO REFRESH */
+window.addEventListener("crm-smart-refresh", async function () {
+    try {
+        await loadLeads();
+    } catch (error) {
+        console.error("CRM refresh error:", error);
+    }
+});
+
 const esc = v =>
     String(v ?? '').replace(
         /[&<>"']/g,
