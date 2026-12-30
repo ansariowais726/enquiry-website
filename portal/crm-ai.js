@@ -477,6 +477,7 @@ panel.querySelector("#smartPriority").onclick = async function () {
         }
 
         alert("Priority successfully saved: " + data[0].priority);
+       window.dispatchEvent(new Event("crm-smart-refresh"));
 
         priorityBtn.hidden = true;
         priorityBtn.style.display = "none";
