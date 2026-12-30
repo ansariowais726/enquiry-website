@@ -129,6 +129,12 @@
         </button>
 
         <div id="smartResult"></div>
+        <button id="smartFollowup"
+        class="smartAction"
+        type="button"
+        hidden>
+    ⏰ Set Suggested Follow-up
+</button>
 
         <button id="smartCopy"
                 class="smartAction"
