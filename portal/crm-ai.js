@@ -391,6 +391,10 @@ Team Tarangi Digital`;
         );
 
         copyBtn.hidden = false;
+       suggestedHours = urgent ? 2 : 24;
+
+document.getElementById("smartFollowup").style.display =
+    currentLeadId ? "block" : "none";
     };
 
     /* COPY MESSAGE */
