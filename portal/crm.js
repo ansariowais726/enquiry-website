@@ -755,44 +755,21 @@ async function profile(id){
 
     d.querySelector('#dX').before(smartOpen);
 
-    smartOpen.onclick = () => {
+smartOpen.onclick = () => {
 
-        window.dispatchEvent(
+    window.dispatchEvent(
+        new CustomEvent('crm-smart-lead', {
+            detail: {
+                id: l.id,
+                name: l.name || 'Customer',
+                service: l.service || '',
+                message: l.message || ''
+            }
+        })
+    );
 
-            new CustomEvent(
-                'crm-smart-lead',
-                {
-                    detail:{
-
-                       detail:{
-
-    id:
-    l.id,
-
-    name:
-    l.name || 'Customer',
-
-    service:
-    l.service || '',
-
-    message:
-    l.message || '',
-
-    followup_at:
-    l.followup_at || null
-
-}
-
-                    }
-                }
-            )
-
-        );
-
-        d.close();
-
-    };
-
+    d.close();
+};
     /* =========================
        PROFILE ACTIONS
     ========================= */
