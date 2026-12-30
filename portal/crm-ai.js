@@ -274,34 +274,42 @@ let suggestedHours = 24;
 
         const lower = message.toLowerCase();
 
-        /* SERVICE DETECTION */
+       /* SERVICE DETECTION */
 
-        let service = "Business Services";
+const selectedService =
+    (message.match(/^Service:\s*(.+)$/im)?.[1] || "")
+    .toLowerCase()
+    .trim();
 
-        if (/website|web development|web design/.test(lower)) {
+const enquiryText =
+    message.replace(/^Service:.*$/im, "")
+    .toLowerCase();
 
-            service = "Website Development";
+const detectService = (text) => {
 
-        } else if (/seo|ranking/.test(lower)) {
+    if (/online ads|google ads|meta ads|ppc|advertising/.test(text)) {
+        return "Online Advertising";
 
-            service = "SEO Services";
+    } else if (/seo|ranking/.test(text)) {
+        return "SEO Services";
 
-        } else if (
-            /online ads|google ads|meta ads|ppc/.test(lower)
-        ) {
+    } else if (/website|web development|web design/.test(text)) {
+        return "Website Development";
 
-            service = "Online Advertising";
+    } else if (/marketing|social media/.test(text)) {
+        return "Digital Marketing";
 
-        } else if (
-            /marketing|social media/.test(lower)
-        ) {
+    } else if (/design|logo/.test(text)) {
+        return "Design Services";
+    }
 
-            service = "Digital Marketing";
+    return "";
+};
 
-        } else if (/design|logo/.test(lower)) {
-
-            service = "Design Services";
-        }
+let service =
+    detectService(selectedService) ||
+    detectService(enquiryText) ||
+    "Business Services";
 
         /* PRIORITY DETECTION */
 
