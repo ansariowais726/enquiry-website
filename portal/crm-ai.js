@@ -156,6 +156,8 @@
 
     let clientName = "Customer";
     let generatedMessage = "";
+   let currentLeadId = null;
+let suggestedHours = 24;
 
     /* AUTO CLIENT ENQUIRY */
 
