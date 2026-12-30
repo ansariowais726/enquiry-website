@@ -1,366 +1,404 @@
-/* TARANGI DIGITAL - SMART CRM ASSIST */
-
-(function(){
-
-const style=document.createElement("style");
-
-style.textContent=`
-
-#smartBtn{
- position:fixed;
- bottom:25px;
- right:25px;
- background:linear-gradient(135deg,#7857ff,#22d3ee);
- color:white;
- border:none;
- padding:15px 22px;
- border-radius:30px;
- cursor:pointer;
- font-weight:bold;
- z-index:9999;
-}
-
-#smartPanel{
- display:none;
- position:fixed;
- bottom:90px;
- right:25px;
- width:min(380px,calc(100vw - 40px));
- max-height:75vh;
- overflow:auto;
- background:#101b38;
- color:white;
- padding:20px;
- border:1px solid #7857ff;
- border-radius:18px;
- z-index:9999;
- box-sizing:border-box;
-}
-
-#smartPanel h2{
- color:#22d3ee;
- margin:0 0 10px;
-}
-
-#smartInput{
- width:100%;
- min-height:100px;
- background:#192950;
- color:white;
- border:1px solid #52648c;
- border-radius:10px;
- padding:12px;
- box-sizing:border-box;
-}
-
-#smartGenerate,#smartCopy{
- background:#7857ff;
- color:white;
- border:none;
- padding:10px 16px;
- border-radius:8px;
- margin-top:10px;
- cursor:pointer;
-}
+/* =========================================
+   TARANGI DIGITAL - SMART CRM ASSIST 2.0
+   Free Rule-Based Assistant
+   No API Required
+========================================= */
+
+(function () {
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        #smartBtn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg,#7857ff,#22d3ee);
+            color: white;
+            border: none;
+            padding: 15px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 9999;
+            box-shadow: 0 8px 25px #7857ff66;
+        }
+
+        #smartPanel {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 25px;
+            width: min(420px,calc(100vw - 40px));
+            max-height: 75vh;
+            overflow: auto;
+            background: #101b38;
+            color: white;
+            padding: 20px;
+            border: 1px solid #7857ff;
+            border-radius: 18px;
+            z-index: 9999;
+            box-sizing: border-box;
+        }
+
+        #smartPanel h2 {
+            color: #22d3ee;
+            margin: 0 0 10px;
+        }
+
+        #smartInput {
+            width: 100%;
+            min-height: 100px;
+            background: #192950;
+            color: white;
+            border: 1px solid #52648c;
+            border-radius: 10px;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .smartAction {
+            background: #7857ff;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .smartCard {
+            background: #192950;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .smartCard strong {
+            color: #22d3ee;
+        }
+
+        #smartClose {
+            float: right;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        #smartNotice {
+            color: #22d3ee;
+            margin-top: 10px;
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    const button = document.createElement("button");
 
-.smartCard{
- background:#192950;
- padding:12px;
- margin-top:10px;
- border-radius:10px;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
-}
+    button.id = "smartBtn";
+    button.textContent = "✨ Smart Assist";
 
-.smartCard strong{
- color:#22d3ee;
-}
+    const panel = document.createElement("div");
 
-#smartClose{
- float:right;
- background:none;
- border:none;
- color:white;
- font-size:24px;
- cursor:pointer;
-}
+    panel.id = "smartPanel";
 
-`;
+    panel.innerHTML = `
+        <button id="smartClose" type="button">×</button>
 
-document.head.appendChild(style);
+        <h2>✨ Smart CRM Assistant 2.0</h2>
 
-const button=document.createElement("button");
+        <p>Free Smart Assistance • No API</p>
 
-button.id="smartBtn";
-button.textContent="✨ Smart Assist";
+        <p id="smartClient">Manual enquiry mode</p>
 
-const panel=document.createElement("div");
+        <textarea
+            id="smartInput"
+            placeholder="Enter client enquiry"
+        ></textarea>
 
-panel.id="smartPanel";
+        <button id="smartGenerate"
+                class="smartAction"
+                type="button">
+            Generate
+        </button>
 
-panel.innerHTML=`
+        <div id="smartResult"></div>
 
-<button id="smartClose" type="button">×</button>
+        <button id="smartCopy"
+                class="smartAction"
+                type="button"
+                hidden>
+            Copy Follow-up Message
+        </button>
 
-<h2>✨ Smart CRM Assistant</h2>
+        <p id="smartNotice"></p>
+    `;
 
-<p>Free Smart Assistance • No API</p>
+    document.body.append(button, panel);
 
-<p id="smartClient"></p>
+    const input = panel.querySelector("#smartInput");
+    const result = panel.querySelector("#smartResult");
+    const client = panel.querySelector("#smartClient");
+    const copyBtn = panel.querySelector("#smartCopy");
+    const notice = panel.querySelector("#smartNotice");
 
-<textarea id="smartInput"
-placeholder="Enter client enquiry"></textarea>
+    let clientName = "Customer";
+    let generatedMessage = "";
 
-<button id="smartGenerate" type="button">
-Generate
-</button>
+    /* AUTO CLIENT ENQUIRY */
 
-<div id="smartResult"></div>
+    window.addEventListener(
+        "crm-smart-lead",
+        function (event) {
 
-<button id="smartCopy"
-type="button"
-style="display:none">
-Copy Follow-up Message
-</button>
+            const lead = event.detail || {};
 
-`;
+            clientName = String(
+                lead.name || "Customer"
+            ).trim();
 
-document.body.append(button,panel);
+            const service = String(
+                lead.service || ""
+            ).trim();
 
-const input=panel.querySelector("#smartInput");
-const result=panel.querySelector("#smartResult");
-const copyBtn=panel.querySelector("#smartCopy");
-const client=panel.querySelector("#smartClient");
+            const message = String(
+                lead.message || ""
+            ).trim();
 
-let clientName="Customer";
-let generatedMessage="";
+            input.value = [
+                service
+                    ? "Service: " + service
+                    : "",
+                message
+                    ? "Client enquiry: " + message
+                    : ""
+            ].filter(Boolean).join("\n");
 
-/* AUTO CLIENT ENQUIRY */
+            client.textContent =
+                "Client: " + clientName;
 
-window.addEventListener(
- "crm-smart-lead",
- function(event){
+            result.replaceChildren();
+            generatedMessage = "";
+            copyBtn.hidden = true;
+            notice.textContent = "";
 
-  const lead=event.detail||{};
+            panel.style.display = "block";
+            input.focus();
+        }
+    );
 
-  clientName=lead.name||"Customer";
+    /* OPEN / CLOSE */
 
-  const service=String(lead.service||"").trim();
-  const message=String(lead.message||"").trim();
+    button.onclick = function () {
 
-  input.value=[
-   service ? "Service: "+service : "",
-   message ? "Client enquiry: "+message : ""
-  ].filter(Boolean).join("\n");
+        panel.style.display =
+            panel.style.display === "block"
+                ? "none"
+                : "block";
+    };
 
-  client.textContent="Client: "+clientName;
+    panel.querySelector(
+        "#smartClose"
+    ).onclick = function () {
 
-  result.replaceChildren();
+        panel.style.display = "none";
+    };
 
-  copyBtn.style.display="none";
+    /* RESULT CARD */
 
-  generatedMessage="";
+    function addCard(title, content) {
 
-  panel.style.display="block";
+        const card =
+            document.createElement("div");
 
-  input.focus();
+        card.className = "smartCard";
 
- }
-);
+        const heading =
+            document.createElement("strong");
 
-/* OPEN / CLOSE */
+        heading.textContent = title;
 
-button.onclick=()=>{
+        const body =
+            document.createElement("div");
 
- panel.style.display=
- panel.style.display==="block"
- ? "none"
- : "block";
+        body.textContent = content;
 
-};
+        card.append(heading, body);
 
-panel.querySelector("#smartClose").onclick=()=>{
+        result.appendChild(card);
+    }
 
- panel.style.display="none";
+    /* GENERATE */
 
-};
+    panel.querySelector(
+        "#smartGenerate"
+    ).onclick = function () {
 
-/* RESULT CARD */
+        const message = input.value.trim();
 
-function addCard(title,content){
+        result.replaceChildren();
+        copyBtn.hidden = true;
+        notice.textContent = "";
 
- const card=document.createElement("div");
+        if (!message) {
 
- card.className="smartCard";
+            addCard(
+                "Input Required",
+                "Please enter the client's enquiry first."
+            );
 
- const heading=document.createElement("strong");
+            return;
+        }
 
- heading.textContent=title;
+        const lower = message.toLowerCase();
 
- const body=document.createElement("div");
+        /* SERVICE DETECTION */
 
- body.textContent=content;
+        let service = "Business Services";
 
- card.append(heading,body);
+        if (/website|web development|web design/.test(lower)) {
 
- result.appendChild(card);
+            service = "Website Development";
 
-}
+        } else if (/seo|ranking/.test(lower)) {
 
-/* GENERATE */
+            service = "SEO Services";
 
-panel.querySelector("#smartGenerate").onclick=()=>{
+        } else if (
+            /online ads|google ads|meta ads|ppc/.test(lower)
+        ) {
 
- const message=input.value.trim();
+            service = "Online Advertising";
 
- result.replaceChildren();
+        } else if (
+            /marketing|social media/.test(lower)
+        ) {
 
- copyBtn.style.display="none";
+            service = "Digital Marketing";
 
- if(!message){
+        } else if (/design|logo/.test(lower)) {
 
-  addCard(
-   "Input Required",
-   "Please enter the client's enquiry first."
-  );
+            service = "Design Services";
+        }
 
-  return;
+        /* PRIORITY DETECTION */
 
- }
+        const urgent =
+            /urgent|asap|immediately|jaldi|turant|as soon as possible|जल्दी/i
+            .test(message);
 
- const lower=message.toLowerCase();
+        const quotation =
+            /price|pricing|budget|quotation|quote|cost|kitna|कितना/i
+            .test(message);
 
- let service="Business Services";
+        let priority = "Normal";
 
- if(
-  lower.includes("website")||
-  lower.includes("web development")
- ){
+        let action =
+            "Contact the client and understand their requirements.";
 
-  service="Website Development";
+        let followup = "Within 24 hours.";
 
- }
- else if(
-  lower.includes("seo")||
-  lower.includes("ranking")
- ){
+        if (quotation) {
 
-  service="SEO Services";
+            action =
+                "Discuss requirements and budget before preparing a quotation.";
+        }
 
- }
- else if(
-  lower.includes("marketing")||
-  lower.includes("social media")
- ){
+        if (urgent) {
 
-  service="Digital Marketing";
+            priority = "High";
 
- }
- else if(
-  lower.includes("design")||
-  lower.includes("logo")
- ){
+            action =
+                "Contact the client as soon as possible.";
 
-  service="Design Services";
+            followup = "Within 2 hours.";
+        }
 
- }
+        if (urgent && quotation) {
 
- let urgency="Normal";
+            action =
+                "Contact the client urgently, confirm requirements and prepare a quotation.";
 
- let action="Contact the client and understand their requirements.";
+            followup = "Within 2 hours.";
+        }
 
- let reminder="Within 24 hours.";
+        /* PROFESSIONAL MESSAGE */
 
- if(
-  lower.includes("urgent")||
-  lower.includes("asap")||
-  lower.includes("immediately")
- ){
-
-  urgency="High";
-
-  action="Contact the client as soon as possible.";
-
-  reminder="As soon as possible.";
-
- }
-
- if(
-  lower.includes("price")||
-  lower.includes("budget")||
-  lower.includes("quotation")
- ){
-
-  action="Discuss requirements and budget before preparing a quotation.";
-
- }
-
- generatedMessage=
+        generatedMessage =
 `Hello ${clientName},
 
 Thank you for contacting Tarangi Digital.
 
 We understand that you are interested in ${service}.
-
-We would be happy to discuss your requirements and suggest a suitable solution.
-
-Please let us know a convenient time to connect.
+${urgent
+    ? "\nWe understand that your requirement is urgent.\n"
+    : ""}
+${quotation
+    ? "\nWe would be happy to prepare a suitable quotation based on your requirements.\n"
+    : ""}
+Please share your requirements so we can suggest the best suitable solution and discuss the next steps.
 
 Thank you,
 Team Tarangi Digital`;
 
- addCard(
-  "📋 Enquiry Summary",
-  "Detected service: "+service+
-  "\n"+message
- );
+        addCard(
+            "📋 Enquiry Summary",
+            "Detected service: " + service +
+            "\n\n" + message
+        );
 
- addCard(
-  "📊 Suggested Priority",
-  urgency+" (based on keywords)"
- );
+        addCard(
+            "📊 Suggested Priority",
+            priority + " (based on keywords)"
+        );
 
- addCard(
-  "💬 Follow-up Message",
-  generatedMessage
- );
+        addCard(
+            "💬 Professional Follow-up Message",
+            generatedMessage
+        );
 
- addCard(
-  "🎯 Next Action",
-  action
- );
+        addCard(
+            "🎯 Suggested Next Action",
+            action
+        );
 
- addCard(
-  "⏰ Follow-up",
-  reminder
- );
+        addCard(
+            "⏰ Suggested Follow-up",
+            followup
+        );
 
- copyBtn.style.display="inline-block";
+        addCard(
+            "💡 Smart Assist 2.0",
+            "Suggestions generated successfully.\n\nReview before applying them to the CRM."
+        );
 
- copyBtn.textContent="Copy Follow-up Message";
+        copyBtn.hidden = false;
+    };
 
-};
+    /* COPY MESSAGE */
 
-/* COPY */
+    copyBtn.onclick = async function () {
 
-copyBtn.onclick=async()=>{
+        try {
 
- try{
+            await navigator.clipboard.writeText(
+                generatedMessage
+            );
 
-  await navigator.clipboard.writeText(
-   generatedMessage
-  );
+            notice.textContent =
+                "✓ Message copied successfully.";
 
-  copyBtn.textContent="✓ Copied Successfully";
+        } catch (error) {
 
- }
- catch(error){
-
-  copyBtn.textContent=
-  "Copy unavailable";
-
- }
-
-};
+            notice.textContent =
+                "Copy unavailable. Please select and copy the message manually.";
+        }
+    };
 
 })();
