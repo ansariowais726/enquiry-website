@@ -391,8 +391,8 @@ Team Tarangi Digital`;
         copyBtn.hidden = false;
        suggestedHours = urgent ? 2 : 24;
 
-document.getElementById("smartFollowup").style.display =
-    currentLeadId ? "block" : "none";
+panel.querySelector("#smartFollowup").hidden =
+    !currentLeadId;
     };
 
     /* COPY MESSAGE */
@@ -414,10 +414,14 @@ document.getElementById("smartFollowup").style.display =
                 "Copy unavailable. Please select and copy the message manually.";
         }
     };
-document.getElementById("smartFollowup").onclick = async () => {
+panel.querySelector("#smartFollowup").onclick = async function () {
 
     if (!currentLeadId) {
         alert("Lead select karo.");
+        return;
+    }
+
+    if (!confirm("Follow-up save karna hai?")) {
         return;
     }
 
@@ -427,31 +431,39 @@ document.getElementById("smartFollowup").onclick = async () => {
         nextDate.getHours() + suggestedHours
     );
 
-    const confirmSave = confirm(
-        "Follow-up save karna hai?\n" +
-        "Existing follow-up bhi replace ho sakta hai."
-    );
+    try {
 
-    if (!confirmSave) return;
+        const { data, error } = await db
+            .from("leads")
+            .update({
+                followup_at: nextDate.toISOString(),
+                followup_note: "Smart Assist suggested follow-up",
+                followup_done: false
+            })
+            .eq("id", currentLeadId)
+            .select("id, followup_at, followup_note");
 
-    const { data, error } = await db
-        .from("leads")
-        .update({
-            followup_at: nextDate.toISOString(),
-            followup_note: "Smart Assist suggested follow-up",
-            followup_done: false
-        })
-        .eq("id", currentLeadId)
-        .select("id");
+        if (error) {
+            console.error("Smart Assist error:", error);
+            alert("Database error: " + error.message);
+            return;
+        }
 
-    if (error || !data?.length) {
-        alert("Follow-up save nahi hua.");
-        return;
+        if (!data || data.length === 0) {
+            alert("Koi lead update nahi hui. Permission check karo.");
+            return;
+        }
+
+        console.log("Saved follow-up:", data);
+
+        alert("Follow-up successfully saved!");
+
+        panel.querySelector("#smartFollowup").hidden = true;
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Error: " + error.message);
     }
-
-    alert("Follow-up successfully saved!");
-
-    document.getElementById("smartFollowup")
-        .style.display = "none";
 };
 })();
