@@ -56,7 +56,13 @@
             padding: 12px;
             box-sizing: border-box;
         }
+#smartFollowup {
+    width: 100%;
+}
 
+#smartFollowup[hidden] {
+    display: none !important;
+}
         .smartAction {
             background: #7857ff;
             color: white;
@@ -391,8 +397,12 @@ Team Tarangi Digital`;
         copyBtn.hidden = false;
        suggestedHours = urgent ? 2 : 24;
 
-panel.querySelector("#smartFollowup").hidden =
-    !currentLeadId;
+const followBtn = panel.querySelector("#smartFollowup");
+
+followBtn.hidden = !currentLeadId;
+
+followBtn.style.display =
+    currentLeadId ? "block" : "none";
     };
 
     /* COPY MESSAGE */
