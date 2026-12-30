@@ -56,6 +56,20 @@
             padding: 12px;
             box-sizing: border-box;
         }
+        /* SMART PRIORITY BUTTON */
+#smartPriority {
+    width: 100%;
+    background: linear-gradient(135deg, #ff9f43, #ff5e62);
+    color: #ffffff;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+#smartPriority[hidden] {
+    display: none !important;
+}
 #smartFollowup {
     width: 100%;
 }
