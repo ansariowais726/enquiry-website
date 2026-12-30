@@ -275,7 +275,7 @@ let suggestedHours = 24;
         const lower = message.toLowerCase();
 
        /* SERVICE DETECTION */
-alert("NEW SERVICE CODE LOADED");
+
 const selectedService =
     (message.match(/^Service:\s*(.+)$/im)?.[1] || "")
     .toLowerCase()
