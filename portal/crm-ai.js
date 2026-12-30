@@ -166,6 +166,7 @@ let suggestedHours = 24;
         function (event) {
 
             const lead = event.detail || {};
+           currentLeadId = lead.id || null;
 
             clientName = String(
                 lead.name || "Customer"
