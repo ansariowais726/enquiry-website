@@ -1,115 +1,1043 @@
-// Tarangi CRM add-on. index.html ke main script ke BAAD load hota hai.
+// Tarangi CRM add-on
+// Smart Assist integration fixed
+
 (() => {
-const S=['New','Contacted','Interested','Follow-up','Hot Lead','Converted','Lost'];
-let users=[],me=null,seen=null,ready=false,view='cards';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const opt=(v,t,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
-const day=d=>d?new Date(d).toLocaleDateString('en-CA'):'';
-const who=id=>users.find(u=>u.id===id)?.email||(id?'Employee':'Unassigned');
-const last10=p=>String(p||'').replace(/\D/g,'').slice(-10);
-const fu=l=>!l.followup_at?'':l.followup_done?'Completed':new Date(l.followup_at)<new Date()?'Overdue':isToday(l.followup_at)?'Due today':'Upcoming';
-const dup=l=>allLeads.some(o=>o!==l&&((last10(l.phone)&&last10(o.phone)===last10(l.phone))||(l.email&&o.email?.toLowerCase()===l.email.toLowerCase())));
 
-document.head.insertAdjacentHTML('beforeend',`<style>
-#crmBoard{display:flex;gap:12px;overflow-x:auto;align-items:flex-start}.crm-col{min-width:230px;flex:1;background:var(--panel);border-radius:14px;padding:12px}
-.crm-mini{background:#fff;color:#182442;border-radius:10px;padding:10px;margin-top:10px;cursor:pointer;overflow-wrap:anywhere}.crm-mini small{display:block}
-.crm-tag{margin-top:12px;font-size:12px;color:#66718b}.crm-bad{color:#c62847}
-#crmDlg{margin:auto;width:min(580px,94vw);max-height:90vh;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--panel);color:#fff}
-#crmDlg input,#crmDlg select,#crmDlg textarea{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--border);background:#111d3b;color:#fff;max-width:100%}
-#crmDlg textarea{width:100%}#crmDlg p{margin:10px 0;overflow-wrap:anywhere}.crm-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-</style>`);
-$('searchInput').parentElement.insertAdjacentHTML('beforeend',`<select id="cStatus">${opt('','All Status')+S.map(s=>opt(s,s)).join('')}</select><select id="cEmp"></select>
-<select id="cFu">${['','Due today','Upcoming','Overdue','Completed'].map(s=>opt(s,s||'All Follow-ups')).join('')}</select>
-<label>Enquiry date <input type="date" id="cDate"></label><label>Follow-up date <input type="date" id="cFdate"></label>
-<button id="cView" class="outline-btn">Pipeline view</button><button id="cExport" class="outline-btn" hidden>Export Excel (CSV)</button>`);
-$('list').insertAdjacentHTML('beforebegin','<p id="cInfo" style="margin-bottom:15px"></p>');
-$('list').insertAdjacentHTML('afterend','<div id="crmBoard" hidden></div>');
-document.body.insertAdjacentHTML('beforeend','<dialog id="crmDlg"></dialog>');
+const S = [
+    'New',
+    'Contacted',
+    'Interested',
+    'Follow-up',
+    'Hot Lead',
+    'Converted',
+    'Lost'
+];
 
-// purane search + service filter jaisa hi
-const base=()=>{const q=$('searchInput').value.trim().toLowerCase(),s=$('serviceFilter').value;
-  return allLeads.filter(l=>[l.name,l.phone,l.email,l.service,l.message].join(' ').toLowerCase().includes(q)&&(!s||l.service===s))};
-const match=l=>(!$('cStatus').value||l.status===$('cStatus').value)&&(!$('cEmp').value||l.assigned_to===$('cEmp').value)&&(!$('cFu').value||fu(l)===$('cFu').value)&&(!$('cDate').value||day(l.created_at)===$('cDate').value)&&(!$('cFdate').value||day(l.followup_at)===$('cFdate').value);
+let users = [];
+let me = null;
+let seen = null;
+let ready = false;
+let view = 'cards';
 
-async function setup(){
-  const {data:{session}}=await db.auth.getSession();if(!session)return;
-  const r=await db.from('crm_users').select('*');
-  ready=!r.error;users=r.data||[];me=users.find(u=>u.id===session.user.id);
-  const keep=$('cEmp').value;$('cEmp').innerHTML=opt('','All Employees')+users.map(u=>opt(u.id,u.email)).join('');$('cEmp').value=keep;
-  $('cExport').hidden=me?.role!=='admin';
-}
-function paint(){
-  const list=base(),cards=$('list').querySelectorAll('.lead-card');
-  if(!ready){$('cInfo').textContent='CRM setup abhi nahi hua: crm-setup.sql chalayein.';return}
-  cards.forEach((c,i)=>{const l=list[i];if(!l)return;c.hidden=!match(l);
-    c.querySelector('.crm-tag')?.remove();c.querySelector('.crm-open')?.remove();
-    c.querySelector('.card-actions').insertAdjacentHTML('beforebegin',`<div class="crm-tag"><b>${esc(l.status)}</b>, ${esc(who(l.assigned_to))} <span class="${fu(l)==='Overdue'?'crm-bad':''}">${fu(l)}</span>${dup(l)?' <b class="crm-bad">Possible duplicate</b>':''}</div>`);
-    const b=document.createElement('button');b.type='button';b.className='copy-btn crm-open';b.textContent='Open profile';b.onclick=()=>profile(l.id);c.querySelector('.card-actions').append(b)});
-  const n=f=>allLeads.filter(f).length;
-  $('cInfo').textContent=[...S.map(s=>`${s}: ${n(l=>l.status===s)}`),`Due today: ${n(l=>fu(l)==='Due today')}`,`Overdue: ${n(l=>fu(l)==='Overdue')}`].join(' | ');
-  const f=list.filter(match);
-  $('crmBoard').innerHTML=S.map(s=>{const c=f.filter(l=>l.status===s);return `<div class="crm-col"><b>${s} (${c.length})</b>${c.map(l=>`<div class="crm-mini" tabindex="0" data-id="${esc(l.id)}"><b>${esc(l.name)}</b><small>${esc(l.service)}</small><small>${esc(who(l.assigned_to))} ${fu(l)}</small></div>`).join('')}</div>`}).join('');
-}
-async function sync(){if(!allLeads.length)return;if(seen!==allLeads){seen=allLeads;await setup()}paint()}
-new MutationObserver(sync).observe($('list'),{childList:true});
-
-async function save(id,patch){const {data,error}=await db.from('leads').update(patch).eq('id',id).select();
-  if(error||!data.length)return alert(error?.message||'Permission nahi hai');await loadLeads();profile(id)}
-async function log(id,body){const {error}=await db.from('crm_activity').insert({lead_id:String(id),body});if(error)alert(error.message);else profile(id)}
-async function profile(id){
-  const l=allLeads.find(x=>String(x.id)===String(id));if(!l)return;
-  const {data,error}=await db.from('crm_activity').select('*').eq('lead_id',String(l.id)).order('created_at',{ascending:false});
-  const d=$('crmDlg'),wa=getWhatsAppNumber(l.phone),n=l.name||'Customer';
-  const T=[`Hello ${n}, aapki enquiry mili. Baat karne ka sahi time batayein?`,`Hello ${n}, ${l.service||'aapki enquiry'} ke baare mein follow-up kar rahe hain.`,`Hello ${n}, Tarangi Digital se sampark karne ke liye dhanyavaad.`];
-  d.innerHTML=`<h2>${esc(n)}</h2><p>${esc(l.phone)}<br>${esc(l.email)}<br>${esc(l.service)}, ${esc(formatDate(l.created_at))}</p><p>${esc(l.message)}</p>
-  <div class="crm-row"><select id="dSt">${S.map(s=>opt(s,s,l.status)).join('')}</select>${me?.role==='admin'?`<select id="dAs">${opt('','Unassigned')+users.map(u=>opt(u.id,u.email,l.assigned_to)).join('')}</select>`:''}</div>
-  <p>Follow-up: ${l.followup_at?esc(formatDate(l.followup_at)+' '+(l.followup_note||'')+' ('+fu(l)+')'):'nahi'}</p>
-  <div class="crm-row"><input type="datetime-local" id="dAt"><input id="dFn" placeholder="Follow-up note"><button class="outline-btn" id="dFs">Schedule</button>${l.followup_at&&!l.followup_done?'<button class="outline-btn" id="dFd">Mark completed</button>':''}</div>
-  ${wa?`<div class="crm-row"><select id="dTp">${T.map(t=>opt(t,t)).join('')}</select><button class="outline-btn" id="dWa">Open WhatsApp</button></div>`:''}
-  <textarea id="dNt" placeholder="Private note"></textarea><div class="crm-row"><button class="primary-btn" id="dAdd">Add note</button><button class="outline-btn" id="dX">Close</button></div>
-  <h3>Activity Timeline</h3>${error?esc(error.message):data.map(a=>`<p><small>${esc(formatDate(a.created_at))}, ${esc(who(a.actor))}</small><br>${esc(a.body)}</p>`).join('')}<p><small>${esc(formatDate(l.created_at))}</small><br>Enquiry received</p>`;
-  if(!d.open)d.showModal();
-    // Smart Assist - Selected Client
-  const smartOpen = document.createElement("button");
-
-  smartOpen.type = "button";
-  smartOpen.className = "outline-btn";
-  smartOpen.textContent = "✨ Smart Assist";
-
-  d.insertBefore(
-    smartOpen,
-    d.querySelector("#dX")
-  );
-
-  smartOpen.onclick = () => {
-
-    window.dispatchEvent(
-      new CustomEvent("crm-smart-lead", {
-        detail: {
-          name: l.name || "Customer",
-          service: l.service || "",
-          message: l.message || ""
-        }
-      })
+const esc = v =>
+    String(v ?? '').replace(
+        /[&<>"']/g,
+        c => ({
+            '&':'&amp;',
+            '<':'&lt;',
+            '>':'&gt;',
+            '"':'&quot;',
+            "'":'&#39;'
+        }[c])
     );
 
-    d.close();
-  };
-  $('dSt').onchange=e=>save(l.id,{status:e.target.value});
-  if($('dAs'))$('dAs').onchange=e=>save(l.id,{assigned_to:e.target.value||null});
-  $('dFs').onclick=()=>$('dAt').value&&save(l.id,{followup_at:new Date($('dAt').value).toISOString(),followup_note:$('dFn').value,followup_done:false});
-  if($('dFd'))$('dFd').onclick=()=>save(l.id,{followup_done:true});
-  if($('dWa'))$('dWa').onclick=()=>{window.open(`https://wa.me/${wa}?text=${encodeURIComponent($('dTp').value)}`,'_blank','noopener');log(l.id,'WhatsApp contact attempted')};
-  $('dAdd').onclick=()=>{const t=$('dNt').value.trim();if(t)log(l.id,'Note: '+t)};
-  $('dX').onclick=()=>d.close();
+const opt = (v,t,sel) =>
+    `<option value="${esc(v)}"
+    ${v === sel ? 'selected' : ''}>
+    ${esc(t)}
+    </option>`;
+
+const day = d =>
+    d ? new Date(d).toLocaleDateString('en-CA') : '';
+
+const who = id =>
+    users.find(u => u.id === id)?.email ||
+    (id ? 'Employee' : 'Unassigned');
+
+const last10 = p =>
+    String(p || '').replace(/\D/g,'').slice(-10);
+
+const fu = l =>
+    !l.followup_at
+    ? ''
+    : l.followup_done
+    ? 'Completed'
+    : new Date(l.followup_at) < new Date()
+    ? 'Overdue'
+    : isToday(l.followup_at)
+    ? 'Due today'
+    : 'Upcoming';
+
+const dup = l =>
+    allLeads.some(o =>
+        o !== l &&
+        (
+            (
+                last10(l.phone) &&
+                last10(o.phone) === last10(l.phone)
+            ) ||
+            (
+                l.email &&
+                o.email?.toLowerCase() ===
+                l.email.toLowerCase()
+            )
+        )
+    );
+
+/* =========================
+   CRM STYLE
+========================= */
+
+document.head.insertAdjacentHTML(
+'beforeend',
+`
+<style>
+
+#crmBoard{
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    align-items:flex-start;
 }
-['cStatus','cEmp','cFu','cDate','cFdate'].forEach(i=>$(i).onchange=paint);
-$('cView').onclick=()=>{view=view==='cards'?'board':'cards';$('list').hidden=view==='board';$('crmBoard').hidden=view==='cards';$('cView').textContent=view==='cards'?'Pipeline view':'Card view'};
-$('crmBoard').onclick=e=>{const c=e.target.closest('.crm-mini');if(c)profile(c.dataset.id)};
-$('crmBoard').onkeydown=e=>{if(e.key==='Enter')$('crmBoard').onclick(e)};
-$('cExport').onclick=()=>{const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Name','Mobile','Email','Service','Enquiry Date','Status','Employee','Follow-up'],...base().filter(match).map(l=>[l.name,l.phone,l.email,l.service,day(l.created_at),l.status,who(l.assigned_to),day(l.followup_at)])];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join()).join('\n')],{type:'text/csv'}));a.download='enquiries.csv';a.click()};
-db.auth.onAuthStateChange((_e,s)=>{if(!s){seen=null;me=null;users=[];$('crmDlg').close();$('crmDlg').innerHTML=''}});
+
+.crm-col{
+    min-width:230px;
+    flex:1;
+    background:var(--panel);
+    border-radius:14px;
+    padding:12px;
+}
+
+.crm-mini{
+    background:#fff;
+    color:#182442;
+    border-radius:10px;
+    padding:10px;
+    margin-top:10px;
+    cursor:pointer;
+    overflow-wrap:anywhere;
+}
+
+.crm-mini small{
+    display:block;
+}
+
+.crm-tag{
+    margin-top:12px;
+    font-size:12px;
+    color:#66718b;
+}
+
+.crm-bad{
+    color:#c62847;
+}
+
+#crmDlg{
+    margin:auto;
+    width:min(580px,94vw);
+    max-height:90vh;
+    padding:20px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:var(--panel);
+    color:#fff;
+}
+
+#crmDlg input,
+#crmDlg select,
+#crmDlg textarea{
+    font:inherit;
+    padding:9px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#111d3b;
+    color:#fff;
+    max-width:100%;
+}
+
+#crmDlg textarea{
+    width:100%;
+}
+
+#crmDlg p{
+    margin:10px 0;
+    overflow-wrap:anywhere;
+}
+
+.crm-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:12px 0;
+}
+
+</style>
+`
+);
+
+/* =========================
+   CRM FILTERS
+========================= */
+
+$('searchInput').parentElement.insertAdjacentHTML(
+'beforeend',
+`
+<select id="cStatus">
+${opt('','All Status')+
+S.map(s=>opt(s,s)).join('')}
+</select>
+
+<select id="cEmp"></select>
+
+<select id="cFu">
+${[
+'',
+'Due today',
+'Upcoming',
+'Overdue',
+'Completed'
+].map(s=>opt(s,s||'All Follow-ups')).join('')}
+</select>
+
+<label>
+Enquiry date
+<input type="date" id="cDate">
+</label>
+
+<label>
+Follow-up date
+<input type="date" id="cFdate">
+</label>
+
+<button id="cView" class="outline-btn">
+Pipeline view
+</button>
+
+<button id="cExport" class="outline-btn" hidden>
+Export Excel (CSV)
+</button>
+`
+);
+
+$('list').insertAdjacentHTML(
+'beforebegin',
+'<p id="cInfo" style="margin-bottom:15px"></p>'
+);
+
+$('list').insertAdjacentHTML(
+'afterend',
+'<div id="crmBoard" hidden></div>'
+);
+
+document.body.insertAdjacentHTML(
+'beforeend',
+'<dialog id="crmDlg"></dialog>'
+);
+
+/* =========================
+   SEARCH
+========================= */
+
+const base = () => {
+
+    const q =
+    $('searchInput').value.trim().toLowerCase();
+
+    const s = $('serviceFilter').value;
+
+    return allLeads.filter(l =>
+        [
+            l.name,
+            l.phone,
+            l.email,
+            l.service,
+            l.message
+        ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+        &&
+        (!s || l.service === s)
+    );
+
+};
+
+const match = l =>
+    (
+        !$('cStatus').value ||
+        l.status === $('cStatus').value
+    )
+    &&
+    (
+        !$('cEmp').value ||
+        l.assigned_to === $('cEmp').value
+    )
+    &&
+    (
+        !$('cFu').value ||
+        fu(l) === $('cFu').value
+    )
+    &&
+    (
+        !$('cDate').value ||
+        day(l.created_at) === $('cDate').value
+    )
+    &&
+    (
+        !$('cFdate').value ||
+        day(l.followup_at) === $('cFdate').value
+    );
+
+/* =========================
+   CRM SETUP
+========================= */
+
+async function setup(){
+
+    const {
+        data:{session}
+    } = await db.auth.getSession();
+
+    if(!session) return;
+
+    const r = await db
+    .from('crm_users')
+    .select('*');
+
+    ready = !r.error;
+    users = r.data || [];
+
+    me = users.find(
+        u => u.id === session.user.id
+    );
+
+    const keep = $('cEmp').value;
+
+    $('cEmp').innerHTML =
+    opt('','All Employees') +
+    users.map(
+        u => opt(u.id,u.email)
+    ).join('');
+
+    $('cEmp').value = keep;
+
+    $('cExport').hidden =
+    me?.role !== 'admin';
+
+}
+
+/* =========================
+   CRM DISPLAY
+========================= */
+
+function paint(){
+
+    const list = base();
+
+    const cards =
+    $('list').querySelectorAll('.lead-card');
+
+    if(!ready){
+
+        $('cInfo').textContent =
+        'CRM setup abhi nahi hua';
+
+        return;
+
+    }
+
+    cards.forEach((c,i)=>{
+
+        const l = list[i];
+
+        if(!l) return;
+
+        c.hidden = !match(l);
+
+        c.querySelector('.crm-tag')?.remove();
+
+        c.querySelector('.crm-open')?.remove();
+
+        c.querySelector('.card-actions')
+        .insertAdjacentHTML(
+            'beforebegin',
+            `
+            <div class="crm-tag">
+
+            <b>${esc(l.status)}</b>
+
+            ${esc(who(l.assigned_to))}
+
+            <span class="${
+                fu(l)==='Overdue'
+                ?'crm-bad':''
+            }">
+
+            ${fu(l)}
+
+            </span>
+
+            ${
+                dup(l)
+                ?'<b class="crm-bad">Possible duplicate</b>'
+                :''
+            }
+
+            </div>
+            `
+        );
+
+        const b =
+        document.createElement('button');
+
+        b.type = 'button';
+
+        b.className = 'copy-btn crm-open';
+
+        b.textContent = 'Open profile';
+
+        b.onclick = () => profile(l.id);
+
+        c.querySelector('.card-actions').append(b);
+
+    });
+
+    const n = f => allLeads.filter(f).length;
+
+    $('cInfo').textContent = [
+        ...S.map(
+            s => `${s}: ${n(l=>l.status===s)}`
+        ),
+        `Due today: ${n(l=>fu(l)==='Due today')}`,
+        `Overdue: ${n(l=>fu(l)==='Overdue')}`
+    ].join(' | ');
+
+    const f = list.filter(match);
+
+    $('crmBoard').innerHTML =
+    S.map(s=>{
+
+        const c =
+        f.filter(l=>l.status===s);
+
+        return `
+        <div class="crm-col">
+
+        <b>${s} (${c.length})</b>
+
+        ${
+            c.map(l=>`
+            <div class="crm-mini"
+            tabindex="0"
+            data-id="${esc(l.id)}">
+
+            <b>${esc(l.name)}</b>
+
+            <small>${esc(l.service)}</small>
+
+            <small>
+            ${esc(who(l.assigned_to))}
+            ${fu(l)}
+            </small>
+
+            </div>
+            `).join('')
+        }
+
+        </div>
+        `;
+
+    }).join('');
+
+}
+
+async function sync(){
+
+    if(!allLeads.length) return;
+
+    if(seen !== allLeads){
+
+        seen = allLeads;
+
+        await setup();
+
+    }
+
+    paint();
+
+}
+
+new MutationObserver(sync).observe(
+    $('list'),
+    {childList:true}
+);
+
+/* =========================
+   SAVE
+========================= */
+
+async function save(id,patch){
+
+    const {data,error} = await db
+    .from('leads')
+    .update(patch)
+    .eq('id',id)
+    .select();
+
+    if(error || !data.length){
+
+        return alert(
+            error?.message ||
+            'Permission nahi hai'
+        );
+
+    }
+
+    await loadLeads();
+
+    profile(id);
+
+}
+
+async function log(id,body){
+
+    const {error} = await db
+    .from('crm_activity')
+    .insert({
+        lead_id:String(id),
+        body
+    });
+
+    if(error){
+
+        alert(error.message);
+
+    }else{
+
+        profile(id);
+
+    }
+
+}
+
+/* =========================
+   CLIENT PROFILE
+========================= */
+
+async function profile(id){
+
+    const l = allLeads.find(
+        x => String(x.id) === String(id)
+    );
+
+    if(!l) return;
+
+    const {data,error} = await db
+    .from('crm_activity')
+    .select('*')
+    .eq('lead_id',String(l.id))
+    .order(
+        'created_at',
+        {ascending:false}
+    );
+
+    const d = $('crmDlg');
+
+    const wa =
+    getWhatsAppNumber(l.phone);
+
+    const n = l.name || 'Customer';
+
+    const T = [
+
+        `Hello ${n}, aapki enquiry mili. Baat karne ka sahi time batayein?`,
+
+        `Hello ${n}, ${l.service||'aapki enquiry'} ke baare mein follow-up kar rahe hain.`,
+
+        `Hello ${n}, Tarangi Digital se sampark karne ke liye dhanyavaad.`
+
+    ];
+
+    d.innerHTML = `
+
+    <h2>${esc(n)}</h2>
+
+    <p>
+    ${esc(l.phone)}<br>
+    ${esc(l.email)}<br>
+    ${esc(l.service)}<br>
+    ${esc(formatDate(l.created_at))}
+    </p>
+
+    <p>${esc(l.message)}</p>
+
+    <div class="crm-row">
+
+    <select id="dSt">
+    ${S.map(s=>opt(s,s,l.status)).join('')}
+    </select>
+
+    ${
+        me?.role==='admin'
+        ?`
+        <select id="dAs">
+
+        ${opt('','Unassigned')}
+
+        ${
+            users.map(
+                u=>opt(
+                    u.id,
+                    u.email,
+                    l.assigned_to
+                )
+            ).join('')
+        }
+
+        </select>
+        `
+        :''
+    }
+
+    </div>
+
+    <p>
+
+    Follow-up:
+
+    ${
+        l.followup_at
+        ?esc(
+            formatDate(l.followup_at)
+            +' '+(l.followup_note||'')
+            +' ('+fu(l)+')'
+        )
+        :'nahi'
+    }
+
+    </p>
+
+    <div class="crm-row">
+
+    <input
+    type="datetime-local"
+    id="dAt">
+
+    <input
+    id="dFn"
+    placeholder="Follow-up note">
+
+    <button
+    class="outline-btn"
+    id="dFs">
+
+    Schedule
+
+    </button>
+
+    ${
+        l.followup_at &&
+        !l.followup_done
+        ?`
+        <button
+        class="outline-btn"
+        id="dFd">
+
+        Mark completed
+
+        </button>
+        `
+        :''
+    }
+
+    </div>
+
+    ${
+        wa
+        ?`
+        <div class="crm-row">
+
+        <select id="dTp">
+
+        ${T.map(t=>opt(t,t)).join('')}
+
+        </select>
+
+        <button
+        class="outline-btn"
+        id="dWa">
+
+        Open WhatsApp
+
+        </button>
+
+        </div>
+        `
+        :''
+    }
+
+    <textarea
+    id="dNt"
+    placeholder="Private note">
+    </textarea>
+
+    <div class="crm-row">
+
+    <button
+    class="primary-btn"
+    id="dAdd">
+
+    Add note
+
+    </button>
+
+    <button
+    class="outline-btn"
+    id="dX">
+
+    Close
+
+    </button>
+
+    </div>
+
+    <h3>Activity Timeline</h3>
+
+    ${
+        error
+        ?esc(error.message)
+        :(data||[]).map(a=>`
+
+        <p>
+
+        <small>
+
+        ${esc(formatDate(a.created_at))}
+
+        ${esc(who(a.actor))}
+
+        </small>
+
+        <br>
+
+        ${esc(a.body)}
+
+        </p>
+
+        `).join('')
+    }
+
+    <p>
+
+    <small>
+
+    ${esc(formatDate(l.created_at))}
+
+    </small>
+
+    <br>
+
+    Enquiry received
+
+    </p>
+
+    `;
+
+    if(!d.open){
+
+        d.showModal();
+
+    }
+
+    /* =========================
+       SMART ASSIST - FIXED
+    ========================= */
+
+    const smartOpen =
+    document.createElement('button');
+
+    smartOpen.type = 'button';
+
+    smartOpen.className = 'outline-btn';
+
+    smartOpen.textContent =
+    '✨ Smart Assist';
+
+    d.querySelector('#dX').before(smartOpen);
+
+    smartOpen.onclick = () => {
+
+        window.dispatchEvent(
+
+            new CustomEvent(
+                'crm-smart-lead',
+                {
+                    detail:{
+
+                        name:
+                        l.name || 'Customer',
+
+                        service:
+                        l.service || '',
+
+                        message:
+                        l.message || ''
+
+                    }
+                }
+            )
+
+        );
+
+        d.close();
+
+    };
+
+    /* =========================
+       PROFILE ACTIONS
+    ========================= */
+
+    $('dSt').onchange = e =>
+    save(l.id,{
+        status:e.target.value
+    });
+
+    if($('dAs')){
+
+        $('dAs').onchange = e =>
+        save(l.id,{
+            assigned_to:
+            e.target.value || null
+        });
+
+    }
+
+    $('dFs').onclick = () => {
+
+        if(!$('dAt').value) return;
+
+        save(l.id,{
+
+            followup_at:
+            new Date(
+                $('dAt').value
+            ).toISOString(),
+
+            followup_note:
+            $('dFn').value,
+
+            followup_done:false
+
+        });
+
+    };
+
+    if($('dFd')){
+
+        $('dFd').onclick = () =>
+        save(l.id,{
+            followup_done:true
+        });
+
+    }
+
+    if($('dWa')){
+
+        $('dWa').onclick = () => {
+
+            window.open(
+
+                `https://wa.me/${wa}?text=${
+                    encodeURIComponent(
+                        $('dTp').value
+                    )
+                }`,
+
+                '_blank',
+
+                'noopener'
+
+            );
+
+            log(
+                l.id,
+                'WhatsApp contact attempted'
+            );
+
+        };
+
+    }
+
+    $('dAdd').onclick = () => {
+
+        const t =
+        $('dNt').value.trim();
+
+        if(t){
+
+            log(l.id,'Note: '+t);
+
+        }
+
+    };
+
+    $('dX').onclick = () => d.close();
+
+}
+
+/* =========================
+   FILTER ACTIONS
+========================= */
+
+[
+'cStatus',
+'cEmp',
+'cFu',
+'cDate',
+'cFdate'
+].forEach(i=>{
+
+    $(i).onchange = paint;
+
+});
+
+/* =========================
+   PIPELINE
+========================= */
+
+$('cView').onclick = () => {
+
+    view =
+    view==='cards'
+    ?'board'
+    :'cards';
+
+    $('list').hidden =
+    view==='board';
+
+    $('crmBoard').hidden =
+    view==='cards';
+
+    $('cView').textContent =
+    view==='cards'
+    ?'Pipeline view'
+    :'Card view';
+
+};
+
+$('crmBoard').onclick = e => {
+
+    const c =
+    e.target.closest('.crm-mini');
+
+    if(c){
+
+        profile(c.dataset.id);
+
+    }
+
+};
+
+$('crmBoard').onkeydown = e => {
+
+    if(e.key==='Enter'){
+
+        $('crmBoard').onclick(e);
+
+    }
+
+};
+
+/* =========================
+   EXPORT
+========================= */
+
+$('cExport').onclick = () => {
+
+    const cell = v => {
+
+        v = String(v ?? '');
+
+        if(/^[=+\-@]/.test(v)){
+
+            v = "'"+v;
+
+        }
+
+        return '"' +
+        v.replace(/"/g,'""') +
+        '"';
+
+    };
+
+    const rows = [
+
+        [
+            'Name',
+            'Mobile',
+            'Email',
+            'Service',
+            'Enquiry Date',
+            'Status',
+            'Employee',
+            'Follow-up'
+        ],
+
+        ...base()
+        .filter(match)
+        .map(l=>[
+
+            l.name,
+            l.phone,
+            l.email,
+            l.service,
+            day(l.created_at),
+            l.status,
+            who(l.assigned_to),
+            day(l.followup_at)
+
+        ])
+
+    ];
+
+    const a =
+    document.createElement('a');
+
+    a.href = URL.createObjectURL(
+
+        new Blob(
+
+            [
+                '\ufeff' +
+                rows.map(
+                    r=>r.map(cell).join()
+                ).join('\n')
+            ],
+
+            {
+                type:'text/csv'
+            }
+
+        )
+
+    );
+
+    a.download = 'enquiries.csv';
+
+    a.click();
+
+};
+
+/* =========================
+   AUTH
+========================= */
+
+db.auth.onAuthStateChange((_e,s)=>{
+
+    if(!s){
+
+        seen = null;
+        me = null;
+        users = [];
+
+        $('crmDlg').close();
+
+        $('crmDlg').innerHTML = '';
+
+    }
+
+});
+
 sync();
+
 })();
