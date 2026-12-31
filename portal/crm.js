@@ -326,9 +326,14 @@ const match = l =>
     )
     &&
     (
-        !$('cFdate').value ||
-        day(l.followup_at) === $('cFdate').value
-    );
+    !$('cFdate').value ||
+    day(l.followup_at) === $('cFdate').value
+)
+&&
+(
+    !$('cPriority').value ||
+    l.priority === $('cPriority').value
+);
 
 /* =========================
    CRM SETUP
@@ -974,11 +979,16 @@ smartOpen.onclick = () => {
 $('searchInput').addEventListener('input', () => { page = 1; });
 $('serviceFilter').addEventListener('change', () => { page = 1; });
 
+$('cPriority').addEventListener('change', () => {
+    page = 1;
+    renderLeads();
+});
+
 $('cPrev').onclick = () => { page--; paint(); };
 $('cNext').onclick = () => { page++; paint(); };
 
 $('cClear').onclick = () => {
-    ['searchInput','serviceFilter','cStatus','cEmp','cFu','cDate','cTo','cFdate']
+    ['searchInput','serviceFilter','cStatus','cEmp','cFu','cDate','cTo','cFdate','cPriority']
     .forEach(i => $(i).value = '');
     page = 1;
     renderLeads();
