@@ -1475,6 +1475,20 @@ show();
 <script src="crm.js?v=2"></script>
 <script src="crm-extra.js?v=2"></script>
 <script src="./crm-ai.js?v=2"></script>
-   <script src="effects.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap">
+<style>
+body, button, input, select, table { font-family: Manrope, sans-serif !important; }
+h1, h2, h3 { font-family: Sora, sans-serif !important; }
+
+button { transition: transform .2s, box-shadow .2s; }
+button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(124,77,255,.45); }
+
+h1, h2 { animation: up .6s ease both; }
+h2 { animation-delay: .15s; }
+tbody tr { animation: up .5s ease both; }
+tbody tr:hover { background: rgba(124,77,255,.18); }
+
+@keyframes up { from { opacity: 0; transform: translateY(20px); } }
+</style>
 </body>
 </html>
