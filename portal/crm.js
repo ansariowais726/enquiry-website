@@ -1138,6 +1138,21 @@ $('crmSort').addEventListener('change', () => {
     page = 1;
     renderLeads();
 });
+    const priorityClicks = {
+    highCount: 'High',
+    mediumCount: 'Medium',
+    lowCount: 'Low'
+};
+
+Object.entries(priorityClicks).forEach(([id, priority]) => {
+    $(id).parentElement.style.cursor = 'pointer';
+
+    $(id).parentElement.addEventListener('click', () => {
+        $('cPriority').value = priority;
+        page = 1;
+        renderLeads();
+    });
+});
 $('cPrev').onclick = () => { page--; paint(); };
 $('cNext').onclick = () => { page++; paint(); };
 
