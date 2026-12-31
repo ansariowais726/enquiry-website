@@ -175,6 +175,29 @@ document.head.insertAdjacentHTML(
     background-color: #e5e7eb;
     color: #4b5563;
 }
+/* CRM Mobile Badge Layout */
+
+@media (max-width: 600px) {
+
+    .crm-tag {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        line-height: 1.5;
+    }
+
+    .crm-tag .crm-status,
+    .crm-tag .crm-priority,
+    .crm-tag span.crm-bad {
+        margin-left: 0;
+        white-space: normal;
+    }
+
+    .crm-tag > * {
+        max-width: 100%;
+    }
+}
 /* CRM Status Colors */
 
 .crm-tag .crm-status {
