@@ -18,23 +18,35 @@ function record(l) {
     <p>Call khatam hone ke baad bharein</p>
     <input id="kMin" type="number" min="0" max="1440" placeholder="Minute">
     <input id="kSec" type="number" min="0" max="59" placeholder="Second">
-    <select id="kOut"><option value="">Nateeja chunein</option>${OUT.map(o => `<option>${o}</option>`).join('')}</select>
-    <textarea id="kNote" placeholder="Note (optional)"></textarea>
-    <button id="kSave" class="primary-btn">Save</button>
+    <textarea id="kNote" placeholder="Note (optional, button dabane se pehle likhein)"></textarea>
+    <p>Nateeja dabate hi call save hogi:</p>
+    <div id="kOut">${OUT.map(o => `<button type="button" class="outline-btn">${o}</button>`).join(' ')}</div><br>
     <button id="kClose" class="outline-btn">Cancel</button>`;
   $('kClose').onclick = () => d.close();
-  $('kSave').onclick = async () => {
+  const save = async outcome => {
     const sec = Math.round(Number($('kMin').value) * 60 + Number($('kSec').value));
-    if (!$('kOut').value) return alert('Nateeja chunein');
     if (!(sec >= 0 && sec <= 86400)) return alert('Duration sahi bharein');
-    $('kSave').disabled = true;
+    const buttons = $('kOut').querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
     const { error } = await db.from('crm_calls').insert({
-      lead_id: String(l.id), duration_sec: sec, outcome: $('kOut').value, note: $('kNote').value.trim() || null });
-    if (error) { $('kSave').disabled = false; return alert('Save nahi hua: ' + error.message); }
+      lead_id: String(l.id), duration_sec: sec, outcome, note: $('kNote').value.trim() || null });
+    if (error) { buttons.forEach(b => b.disabled = false); return alert('Save nahi hua: ' + error.message); }
     d.innerHTML = '<h3>✓ Call saved</h3>';
     setTimeout(() => d.close(), 1000);
   };
+  $('kOut').querySelectorAll('button').forEach(b => b.onclick = () => save(b.textContent));
   d.showModal();
+  // dialer par jaane se wapas aane tak ka time (andaaza, ringing bhi shamil)
+  let left = 0;
+  const away = () => {
+    if (document.hidden) { left = Date.now(); return; }
+    if (!left) return;
+    const t = Math.round((Date.now() - left) / 1000);
+    if ($('kMin')) { $('kMin').value = Math.floor(t / 60); $('kSec').value = t % 60; }
+    document.removeEventListener('visibilitychange', away);
+  };
+  document.addEventListener('visibilitychange', away);
+  d.addEventListener('close', () => document.removeEventListener('visibilitychange', away), { once: true });
 }
 
 $('callRep').onclick = async () => {
