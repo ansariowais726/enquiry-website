@@ -1776,3 +1776,12 @@ div:has(> #prioritySummary) button:hover{
   color: white;
   transform: translateY(-2px);
 }
+#cInfo .crm-summary-badge.active {
+  background: #4f46e5 !important;
+  color: #fff !important;
+  border-color: #818cf8 !important;
+}
+
+#cInfo .crm-summary-badge.active strong {
+  color: #fff !important;
+}
