@@ -1785,3 +1785,30 @@ div:has(> #prioritySummary) button:hover{
 #cInfo .crm-summary-badge.active strong {
   color: #fff !important;
 }
+/* PRIORITY BADGE COLORS */
+
+.crm-priority {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.crm-priority[data-priority="High"] {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+}
+
+.crm-priority[data-priority="Medium"] {
+    background: #ffedd5;
+    color: #ea580c;
+    border: 1px solid #fdba74;
+}
+
+.crm-priority[data-priority="Low"] {
+    background: #dcfce7;
+    color: #16a34a;
+    border: 1px solid #86efac;
+}
