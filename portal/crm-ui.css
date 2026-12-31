@@ -1378,3 +1378,263 @@ div:has(> #prioritySummary) button:hover{
   }
 
 }
+/* =====================================
+   TARANGI PREMIUM CUSTOMER CARDS
+===================================== */
+
+/* Customer card */
+
+#list .lead-card{
+
+  background:#ffffff !important;
+
+  border:1px solid #e2e8f0 !important;
+
+  border-radius:20px !important;
+
+  padding:22px !important;
+
+  position:relative;
+
+  overflow:hidden;
+
+  transition:transform .3s ease,
+             box-shadow .3s ease,
+             border-color .3s ease !important;
+
+  box-shadow:
+    0 8px 25px rgba(15,23,42,.08) !important;
+}
+
+/* Premium top border */
+
+#list .lead-card::before{
+
+  content:"";
+
+  position:absolute;
+
+  top:0;
+  left:0;
+
+  width:100%;
+  height:4px;
+
+  background:linear-gradient(
+    90deg,
+    #6366f1,
+    #8b5cf6,
+    #06b6d4
+  );
+}
+
+/* Hover effect */
+
+#list .lead-card:hover{
+
+  transform:translateY(-6px);
+
+  border-color:#a5b4fc !important;
+
+  box-shadow:
+    0 15px 35px rgba(49,46,129,.20) !important;
+}
+
+/* Customer heading */
+
+#list .customer-top{
+
+  display:flex;
+
+  align-items:center;
+
+  gap:12px;
+
+  margin-bottom:16px;
+}
+
+/* Customer avatar */
+
+#list .avatar{
+
+  width:50px !important;
+  height:50px !important;
+
+  flex-shrink:0;
+
+  display:grid;
+
+  place-items:center;
+
+  border-radius:15px !important;
+
+  background:linear-gradient(
+    135deg,
+    #8b5cf6,
+    #3b82f6
+  ) !important;
+
+  color:white !important;
+
+  font-size:22px !important;
+
+  font-weight:700;
+
+  box-shadow:
+    0 6px 14px rgba(99,102,241,.25);
+}
+
+/* CRM information section */
+
+#list .crm-tag{
+
+  display:flex !important;
+
+  flex-wrap:wrap;
+
+  align-items:center;
+
+  gap:8px !important;
+
+  padding:12px !important;
+
+  margin:14px 0 !important;
+
+  background:#f8fafc;
+
+  border:1px solid #e2e8f0;
+
+  border-radius:12px;
+
+  font-size:12px;
+
+  line-height:1.6;
+}
+
+/* Status and priority badges */
+
+#list .crm-status,
+#list .crm-priority{
+
+  display:inline-flex !important;
+
+  align-items:center;
+
+  padding:4px 10px !important;
+
+  border-radius:20px !important;
+
+  font-size:11px !important;
+
+  font-weight:700 !important;
+
+  letter-spacing:.2px;
+}
+
+/* Card action section */
+
+#list .card-actions{
+
+  display:flex !important;
+
+  flex-wrap:wrap;
+
+  gap:8px !important;
+
+  padding-top:14px !important;
+
+  margin-top:12px !important;
+
+  border-top:1px solid #edf0f5;
+}
+
+/* Card buttons */
+
+#list .card-actions button,
+#list .card-actions a{
+
+  flex:1 1 auto;
+
+  min-height:40px;
+
+  padding:8px 12px !important;
+
+  border-radius:9px !important;
+
+  font-size:12px !important;
+
+  font-weight:600;
+
+  transition:.2s ease;
+}
+
+/* Button hover */
+
+#list .card-actions button:hover,
+#list .card-actions a:hover{
+
+  transform:translateY(-2px);
+
+  box-shadow:
+    0 5px 12px rgba(79,70,229,.18);
+}
+
+/* Open profile button */
+
+#list .card-actions .crm-open{
+
+  border:1px solid #6366f1;
+
+  background:#eef2ff;
+
+  color:#4f46e5;
+
+  font-weight:700;
+}
+
+/* Responsive cards */
+
+@media(max-width:600px){
+
+  #list .lead-card{
+
+    padding:16px !important;
+
+    border-radius:16px !important;
+  }
+
+  #list .avatar{
+
+    width:44px !important;
+
+    height:44px !important;
+  }
+
+  #list .crm-tag{
+
+    gap:6px !important;
+
+    padding:10px !important;
+  }
+
+  #list .card-actions button,
+  #list .card-actions a{
+
+    flex:1 1 40%;
+
+    min-width:0;
+  }
+
+}
+
+/* Reduced motion */
+
+@media(prefers-reduced-motion:reduce){
+
+  #list .lead-card,
+  #list .card-actions button,
+  #list .card-actions a{
+
+    transition:none !important;
+  }
+}
