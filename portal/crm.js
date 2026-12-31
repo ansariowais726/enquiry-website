@@ -637,6 +637,15 @@ b.className = 'copy-btn crm-open crm-profile-btn';
     if (!badge) return;
 
     const value = badge.dataset.summary;
+        const wasActive = badge.classList.contains('active');
+
+$('cInfo')
+  .querySelectorAll('.crm-summary-badge')
+  .forEach(b => b.classList.remove('active'));
+
+if (!wasActive) {
+  badge.classList.add('active');
+}
 
     if (S.includes(value)) {
         $('cStatus').value =
