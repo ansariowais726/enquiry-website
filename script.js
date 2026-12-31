@@ -18,6 +18,11 @@ form.addEventListener("submit", async e => {
   const data = Object.fromEntries(new FormData(form));
   let ok = true;
 
+    // +91, 91, 0, space aur dash hata kar 10 digit banao
+  data.phone = data.phone
+    .replace(/[\s()\-\u200E\u200F\u202A-\u202C\u2066-\u2069]/g, "")
+    .replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/, "");
+
   for (const [field, check] of Object.entries(rules)) {
     data[field] = data[field].trim();
     const result = check(data[field]);
