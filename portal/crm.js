@@ -145,7 +145,36 @@ document.head.insertAdjacentHTML(
     font-size:12px;
     color:#66718b;
 }
+/* CRM Priority Colors */
 
+.crm-tag .crm-priority {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.crm-tag .crm-priority[data-priority="Low"] {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.crm-tag .crm-priority[data-priority="Medium"] {
+    background-color: #ffedd5;
+    color: #c2410c;
+}
+
+.crm-tag .crm-priority[data-priority="High"] {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.crm-tag .crm-priority[data-priority=""] {
+    background-color: #e5e7eb;
+    color: #4b5563;
+}
 /* CRM Status Colors */
 
 .crm-tag .crm-status {
@@ -456,6 +485,9 @@ function paint(){
             <div class="crm-tag">
 
             <b class="crm-status" data-status="${esc(l.status)}">     ${esc(l.status)} </b>
+            <b class="crm-priority" data-priority="${esc(l.priority)}">
+    ${esc(l.priority || 'Normal')}
+</b>
 
             ${esc(who(l.assigned_to))}
 
