@@ -1467,9 +1467,9 @@ db.auth.onAuthStateChange((event) => {
 show();
 
 </script>
-<script src="crm.js?v=4"></script>
+<script src="crm.js?v=5"></script>
 <script src="crm-extra.js?v=2"></script>
-<script src="./crm-ai.js?v=2"></script>
+<script src="./crm-ai.js?v=3"></script>
 <script src="crm-calls.js?v=3"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap">
 <style>
@@ -1481,10 +1481,20 @@ button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(124,77,2
 
 h1, h2 { animation: up .6s ease both; }
 h2 { animation-delay: .15s; }
-tbody tr { animation: up .5s ease both; }
-tbody tr:hover { background: rgba(124,77,255,.18); }
-
 @keyframes up { from { opacity: 0; transform: translateY(20px); } }
+
+/* PHONE */
+@media (max-width:650px) {
+  #smartBtn { width:52px; height:52px; padding:0; font-size:0; right:12px; bottom:12px; }
+  #smartBtn::before { content:"✨"; font-size:22px; }
+  main { padding-bottom:90px; }
+  .toolbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .toolbar > * { width:100%; min-width:0; }
+  .toolbar #searchInput { grid-column:1 / -1; }
+  .lead-card { padding:16px; }
+  .detail-row { padding:6px 0; }
+  .card-actions { flex-wrap:wrap; }
+}
 </style>
 </body>
 </html>
