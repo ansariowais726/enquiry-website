@@ -1127,6 +1127,7 @@ $('cNext').onclick = () => { page++; paint(); };
 $('cClear').onclick = () => {
     ['searchInput','serviceFilter','cStatus','cEmp','cFu','cDate','cTo','cFdate','cPriority']
     .forEach(i => $(i).value = '');
+    $('crmSort').value = 'newest';
     page = 1;
     renderLeads();
 };
