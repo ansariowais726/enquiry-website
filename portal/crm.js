@@ -590,8 +590,7 @@ const list = sortLeads(base());
 
         b.type = 'button';
 
-        b.className = 'copy-btn crm-open';
-
+b.className = 'copy-btn crm-open crm-profile-btn';
         b.textContent = 'Open profile';
 
         b.onclick = () => profile(l.id);
@@ -606,7 +605,7 @@ const list = sortLeads(base());
         if(l.whatsapp_status !== 'Sent'){
             const r = document.createElement('button');
             r.type = 'button';
-            r.className = 'copy-btn crm-open';
+            r.className = 'copy-btn crm-open crm-retry-btn';
             r.textContent = 'Retry';
             r.onclick = async () => {
                 r.disabled = true;
