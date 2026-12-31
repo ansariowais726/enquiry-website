@@ -526,7 +526,9 @@ const list = sortLeads(base());
 
     cards.forEach((c,i)=>{
 
-        const l = list[i];
+        const l = list.find(
+    lead => String(lead.id) === c.dataset.leadId
+);
 
         if(!l) return;
 
