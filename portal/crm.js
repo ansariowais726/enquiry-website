@@ -232,6 +232,16 @@ Follow-up date
 <input type="date" id="cFdate">
 </label>
 
+<label>
+Priority
+<select id="cPriority">
+<option value="">All Priorities</option>
+<option value="Low">Low</option>
+<option value="Medium">Medium</option>
+<option value="High">High</option>
+</select>
+</label>
+
 <button id="cClear" class="outline-btn">
 Clear All
 </button>
