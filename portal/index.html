@@ -1456,16 +1456,11 @@ $("refreshBtn").addEventListener(
 
 /* SESSION CHANGES */
 
-db.auth.onAuthStateChange(
-  (_event,session) => {
-
-    if (!session) {
-      $("login").hidden = false;
-      $("app").hidden = true;
-      $("logout").hidden = true;
-    }
+db.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    location.reload();
   }
-);
+});
 
 /* START PORTAL */
 
