@@ -1277,3 +1277,104 @@ div:has(> #prioritySummary) button:hover{
   }
 
 }
+/* =================================
+   CRM ACTION BUTTON ALIGNMENT
+================================= */
+
+@media(min-width:1001px){
+
+  /* Action row: 14 equal columns */
+
+  div:has(> #prioritySummary){
+    grid-template-columns:
+      repeat(14,minmax(0,1fr)) !important;
+  }
+
+  /* Existing layout ko 12 columns par rakho */
+
+  #searchInput{
+    grid-column:1 / 9 !important;
+  }
+
+  #serviceFilter{
+    grid-column:9 / 12 !important;
+  }
+
+  #crmSort{
+    grid-column:12 / 15 !important;
+  }
+
+  #prioritySummary{
+    grid-column:1 / -1 !important;
+  }
+
+  #cStatus{
+    grid-column:1 / 5 !important;
+  }
+
+  #cEmp{
+    grid-column:5 / 8 !important;
+  }
+
+  #cFu{
+    grid-column:8 / 12 !important;
+  }
+
+  label:has(#cPriority){
+    grid-column:12 / 15 !important;
+  }
+
+  label:has(#cDate){
+    grid-column:1 / 6 !important;
+  }
+
+  label:has(#cTo){
+    grid-column:6 / 11 !important;
+  }
+
+  label:has(#cFdate){
+    grid-column:11 / 15 !important;
+  }
+
+  /* All seven action buttons */
+
+  div:has(> #prioritySummary) > button{
+    grid-row:5 !important;
+    grid-column:auto / span 2 !important;
+
+    width:100% !important;
+    min-width:0 !important;
+    height:44px !important;
+
+    padding:8px 5px !important;
+    font-size:12px !important;
+    font-weight:600 !important;
+
+    white-space:nowrap !important;
+    border-radius:9px !important;
+
+    box-sizing:border-box !important;
+  }
+
+  /* Primary button */
+
+  #leadsTab{
+    background:linear-gradient(
+      135deg,
+      #4f46e5,
+      #7c3aed
+    ) !important;
+
+    color:white !important;
+  }
+
+  /* Button hover */
+
+  div:has(> #prioritySummary) > button:hover{
+    transform:translateY(-3px);
+
+    box-shadow:
+      0 8px 20px rgba(79,70,229,.20);
+  }
+
+}
