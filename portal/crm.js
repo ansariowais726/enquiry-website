@@ -411,7 +411,7 @@ function paint(){
             `
             <div class="crm-tag">
 
-            <b>${esc(l.status)}</b>
+            <b class="crm-status" data-status="${esc(l.status)}">     ${esc(l.status)} </b>
 
             ${esc(who(l.assigned_to))}
 
