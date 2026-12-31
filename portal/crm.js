@@ -510,7 +510,22 @@ async function setup(){
 ========================= */
 
 function paint(){
+const updatePriorityCount = () => {
 
+    const leads = base();
+
+    $('highCount').textContent =
+        leads.filter(l => l.priority === 'High').length;
+
+    $('mediumCount').textContent =
+        leads.filter(l => l.priority === 'Medium').length;
+
+    $('lowCount').textContent =
+        leads.filter(l => l.priority === 'Low').length;
+
+};
+
+updatePriorityCount();
 const list = sortLeads(base());
     const cards =
     $('list').querySelectorAll('.lead-card');
