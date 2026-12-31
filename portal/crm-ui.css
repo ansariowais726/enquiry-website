@@ -1766,3 +1766,13 @@ div:has(> #prioritySummary) button:hover{
     color: #fcd34d;
     border-color: rgba(251,191,36,.4);
 }
+#cInfo .crm-summary-badge {
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+#cInfo .crm-summary-badge:hover {
+  background: #6366f1;
+  color: white;
+  transform: translateY(-2px);
+}
