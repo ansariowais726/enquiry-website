@@ -511,8 +511,7 @@ async function setup(){
 
 function paint(){
 
-   const list = sortLeads(base());
-
+const list = base();
     const cards =
     $('list').querySelectorAll('.lead-card');
 
