@@ -1309,8 +1309,19 @@ function renderLeads() {
     }
 
     if (sortType === "high") {
-      return (priorityRank[b.priority] || 0) -
-             (priorityRank[a.priority] || 0);
+      const pa = String(a.priority || "")
+  .trim().toLowerCase();
+
+const pb = String(b.priority || "")
+  .trim().toLowerCase();
+
+const rank = {
+  high: 3,
+  medium: 2,
+  low: 1
+};
+
+return (rank[pb] || 0) - (rank[pa] || 0);
     }
 
     if (sortType === "followup") {
