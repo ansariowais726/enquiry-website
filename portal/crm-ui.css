@@ -878,3 +878,272 @@ div:has(> #prioritySummary) select:focus{
     padding:10px 6px !important;
   }
 }
+/* ======================================
+   TARANGI CRM - COMPACT PREMIUM LAYOUT
+   VERSION 4.0
+====================================== */
+
+/* Main white control panel */
+
+div:has(> #prioritySummary){
+
+  grid-template-columns:
+    repeat(12,minmax(0,1fr)) !important;
+
+  padding:22px !important;
+
+  gap:12px !important;
+
+  border-radius:18px !important;
+
+  align-items:end !important;
+}
+
+/* Search */
+
+#searchInput{
+  grid-column:span 8 !important;
+
+  min-height:44px !important;
+
+  font-size:14px !important;
+}
+
+/* Service and sorting */
+
+#serviceFilter,
+#crmSort{
+  grid-column:span 2 !important;
+
+  min-height:44px !important;
+
+  font-size:13px !important;
+}
+
+/* Compact priority cards */
+
+#prioritySummary{
+  grid-column:1 / -1 !important;
+
+  gap:12px !important;
+
+  margin:3px 0 !important;
+}
+
+#prioritySummary > span{
+
+  min-height:76px !important;
+
+  padding:10px 16px !important;
+
+  border-radius:12px !important;
+
+  gap:2px !important;
+}
+
+#prioritySummary b{
+
+  font-size:25px !important;
+
+  line-height:1 !important;
+}
+
+/* Status, employee, follow-up */
+
+#cStatus,
+#cEmp,
+#cFu{
+
+  grid-column:span 3 !important;
+
+  min-height:42px !important;
+
+  font-size:13px !important;
+}
+
+/* Date and priority filters */
+
+label:has(#cDate),
+label:has(#cTo),
+label:has(#cFdate),
+label:has(#cPriority){
+
+  grid-column:span 3 !important;
+
+  gap:4px !important;
+
+  font-size:12px !important;
+}
+
+/* All date and priority inputs */
+
+#cDate,
+#cTo,
+#cFdate,
+#cPriority{
+
+  min-height:42px !important;
+
+  font-size:13px !important;
+}
+
+/* Enquiries and refresh */
+
+#leadsTab,
+#refreshBtn{
+
+  grid-column:span 2 !important;
+
+  min-height:42px !important;
+
+  padding:8px 12px !important;
+}
+
+/* Clear button */
+
+#cClear{
+
+  grid-column:span 2 !important;
+
+  min-height:42px !important;
+}
+
+/* Other action buttons */
+
+#cView,
+div:has(> #prioritySummary) button:not(#leadsTab):not(#refreshBtn):not(#cClear){
+
+  grid-column:span 2 !important;
+
+  min-height:42px !important;
+
+  padding:8px 10px !important;
+
+  font-size:12px !important;
+}
+
+/* Better control appearance */
+
+div:has(> #prioritySummary) select,
+div:has(> #prioritySummary) input{
+
+  border-radius:9px !important;
+
+  background:#f8fafc !important;
+
+  border:1px solid #e2e8f0 !important;
+
+  box-shadow:none;
+
+  transition:.2s ease;
+}
+
+/* Buttons */
+
+div:has(> #prioritySummary) button{
+
+  border-radius:9px !important;
+
+  transition:.25s ease !important;
+}
+
+/* Hover effects */
+
+div:has(> #prioritySummary) button:hover{
+
+  transform:translateY(-2px);
+
+  box-shadow:
+    0 6px 15px rgba(79,70,229,.12);
+}
+
+/* ======================================
+   TABLET
+====================================== */
+
+@media(max-width:1000px){
+
+  div:has(> #prioritySummary){
+    grid-template-columns:
+      repeat(8,minmax(0,1fr)) !important;
+
+    padding:18px !important;
+  }
+
+  #searchInput{
+    grid-column:span 4 !important;
+  }
+
+  #serviceFilter,
+  #crmSort{
+    grid-column:span 2 !important;
+  }
+
+  #cStatus,
+  #cEmp,
+  #cFu,
+  label:has(#cDate),
+  label:has(#cTo),
+  label:has(#cFdate),
+  label:has(#cPriority){
+    grid-column:span 4 !important;
+  }
+}
+
+/* ======================================
+   MOBILE
+====================================== */
+
+@media(max-width:600px){
+
+  div:has(> #prioritySummary){
+
+    grid-template-columns:
+      repeat(2,minmax(0,1fr)) !important;
+
+    padding:14px !important;
+
+    gap:9px !important;
+  }
+
+  #searchInput{
+    grid-column:1 / -1 !important;
+  }
+
+  #serviceFilter,
+  #crmSort{
+    grid-column:span 1 !important;
+  }
+
+  #prioritySummary{
+    grid-column:1 / -1 !important;
+  }
+
+  #prioritySummary > span{
+    min-height:65px !important;
+
+    padding:8px !important;
+  }
+
+  #prioritySummary b{
+    font-size:22px !important;
+  }
+
+  #cStatus,
+  #cEmp,
+  #cFu,
+  label:has(#cDate),
+  label:has(#cTo),
+  label:has(#cFdate),
+  label:has(#cPriority){
+    grid-column:span 1 !important;
+  }
+
+  #leadsTab,
+  #refreshBtn,
+  #cClear,
+  #cView,
+  div:has(> #prioritySummary) button:not(#leadsTab):not(#refreshBtn):not(#cClear){
+    grid-column:span 1 !important;
+  }
+}
