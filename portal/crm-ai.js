@@ -43,7 +43,7 @@
 
         #smartPanel h2 {
             color: #22d3ee;
-            margin: 0 0 10px;
+            margin: 0 40px 10px 0;
         }
 
         #smartInput {
@@ -103,7 +103,10 @@
         }
 
         #smartClose {
-            float: right;
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            z-index: 2;
             background: none;
             border: none;
             color: white;
@@ -223,6 +226,11 @@ let suggestedPriority = "Medium";
             generatedMessage = "";
             copyBtn.hidden = true;
             notice.textContent = "";
+            ["#smartPriority", "#smartFollowup"].forEach(function (s) {
+                const b = panel.querySelector(s);
+                b.hidden = true;
+                b.style.display = "none";
+            });
 
             panel.style.display = "block";
             input.focus();
@@ -555,6 +563,8 @@ panel.querySelector("#smartFollowup").onclick = async function () {
         alert("Follow-up successfully saved!");
 
         panel.querySelector("#smartFollowup").hidden = true;
+        panel.querySelector("#smartFollowup").style.display = "none";
+        window.dispatchEvent(new Event("crm-smart-refresh"));
 
     } catch (error) {
 
