@@ -583,6 +583,10 @@ async function profile(id){
 
     <p>${esc(l.message)}</p>
 
+    ${l.lost_reason ? `<p>Lost reason: ${esc(l.lost_reason)}</p>` : ''}
+    ${l.converted_at ? `<p>Converted on: ${esc(formatDate(l.converted_at))}</p>` : ''}
+    ${l.duplicate_of ? `<p>Duplicate of lead #${esc(l.duplicate_of)}</p>` : ''}
+
     <div class="crm-row">
 
     <select id="dSt">
@@ -796,10 +800,15 @@ smartOpen.onclick = () => {
        PROFILE ACTIONS
     ========================= */
 
-    $('dSt').onchange = e =>
-    save(l.id,{
-        status:e.target.value
-    });
+    $('dSt').onchange = e => {
+        const patch = { status:e.target.value, lost_reason:null };
+        if(patch.status === 'Lost'){
+            const reason = (prompt('Lost reason likhein:') || '').trim();
+            if(!reason){ e.target.value = l.status; return; }
+            patch.lost_reason = reason;
+        }
+        save(l.id,patch);
+    };
 
     if($('dAs')){
 
