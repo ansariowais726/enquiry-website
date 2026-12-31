@@ -219,8 +219,14 @@ document.head.insertAdjacentHTML(
     background-color: #e5e7eb;
     color: #4b5563;
 }
-.crm-bad{
-    color:#c62847;
+.crm-tag span.crm-bad {
+    display: inline-block;
+    background-color: #fee2e2;
+    color: #c62847 !important;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    margin-left: 6px;
 }
 
 #crmDlg{
