@@ -400,7 +400,37 @@ const base = () => {
     );
 
 };
+const sortLeads = leads => {
 
+    const type = $('crmSort').value;
+
+    const priority = {
+        High: 3,
+        Medium: 2,
+        Low: 1
+    };
+
+    return [...leads].sort((a, b) => {
+
+        if (type === 'oldest') {
+            return new Date(a.created_at) - new Date(b.created_at);
+        }
+
+        if (type === 'high') {
+            return (priority[b.priority] || 0)
+                 - (priority[a.priority] || 0);
+        }
+
+        if (type === 'followup') {
+            return (a.followup_at || '9999')
+                .localeCompare(b.followup_at || '9999');
+        }
+
+        return new Date(b.created_at) - new Date(a.created_at);
+
+    });
+
+};
 const match = l =>
     (
         !$('cStatus').value ||
@@ -1088,7 +1118,10 @@ $('cPriority').addEventListener('change', () => {
     page = 1;
     renderLeads();
 });
-
+$('crmSort').addEventListener('change', () => {
+    page = 1;
+    renderLeads();
+});
 $('cPrev').onclick = () => { page--; paint(); };
 $('cNext').onclick = () => { page++; paint(); };
 
