@@ -632,6 +632,26 @@ b.className = 'copy-btn crm-open crm-profile-btn';
 
     const n = f => allLeads.filter(f).length;
 
+    $('cInfo').onclick = e => {
+    const badge = e.target.closest('[data-summary]');
+    if (!badge) return;
+
+    const value = badge.dataset.summary;
+
+    if (S.includes(value)) {
+        $('cStatus').value =
+            $('cStatus').value === value ? '' : value;
+
+        $('cFu').value = '';
+    } else {
+        $('cStatus').value = '';
+        $('cFu').value =
+            $('cFu').value === value ? '' : value;
+    }
+
+    page = 1;
+    renderLeads();
+};
     $('cInfo').innerHTML = [
 
     ...S.map(s => `
