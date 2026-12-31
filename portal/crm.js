@@ -632,13 +632,33 @@ b.className = 'copy-btn crm-open crm-profile-btn';
 
     const n = f => allLeads.filter(f).length;
 
-    $('cInfo').textContent = [
-        ...S.map(
-            s => `${s}: ${n(l=>l.status===s)}`
-        ),
-        `Due today: ${n(l=>fu(l)==='Due today')}`,
-        `Overdue: ${n(l=>fu(l)==='Overdue')}`
-    ].join(' | ');
+    $('cInfo').innerHTML = [
+
+    ...S.map(s => `
+        <span class="crm-summary-badge"
+              data-summary="${esc(s)}">
+            <span>${esc(s)}</span>
+            <strong>${n(l => l.status === s)}</strong>
+        </span>
+    `),
+
+    `
+    <span class="crm-summary-badge"
+          data-summary="Due today">
+        <span>Due today</span>
+        <strong>${n(l => fu(l) === 'Due today')}</strong>
+    </span>
+    `,
+
+    `
+    <span class="crm-summary-badge"
+          data-summary="Overdue">
+        <span>Overdue</span>
+        <strong>${n(l => fu(l) === 'Overdue')}</strong>
+    </span>
+    `
+
+].join('');
 
     const f = list.filter(match);
 
