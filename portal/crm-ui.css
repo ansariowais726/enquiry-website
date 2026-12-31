@@ -1638,44 +1638,52 @@ div:has(> #prioritySummary) button:hover{
     transition:none !important;
   }
 }
-/* Premium priority selector */
+/* CRM card final polish */
 
-#list .lead-card select[id],
-#list .lead-card select[data-priority]{
-
-  min-height:36px;
-
-  padding:6px 12px;
-
-  border:1px solid #dbe2f0;
-
-  border-radius:8px;
-
-  background-color:#f8fafc;
-
-  color:#334155;
-
-  font-size:13px;
-
-  font-weight:600;
-
-  cursor:pointer;
-
-  outline:none;
-
-  transition:.2s ease;
+#list .lead-card select {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-#list .lead-card select[id]:hover,
-#list .lead-card select[data-priority]:hover{
-
-  border-color:#818cf8;
+#list .lead-card select:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px #e0e7ff;
 }
 
-#list .lead-card select[id]:focus,
-#list .lead-card select[data-priority]:focus{
+/* Open Profile */
 
-  border-color:#6366f1;
+#list .card-actions .crm-open:not(:last-child) {
+  background: #eef2ff;
+  color: #4f46e5;
+  border: 1px solid #c7d2fe;
+}
 
-  box-shadow:0 0 0 3px #e0e7ff;
+/* Retry button — visible only when last */
+
+#list .card-actions button.crm-open:last-child:not(:first-child) {
+  border: 1px solid #fed7aa;
+}
+
+/* Compact spacing */
+
+#list .customer-top {
+  margin-bottom: 12px;
+}
+
+#list .crm-tag {
+  margin: 10px 0 !important;
+  padding: 10px !important;
+}
+
+#list .card-actions {
+  margin-top: 10px !important;
+  padding-top: 10px !important;
 }
