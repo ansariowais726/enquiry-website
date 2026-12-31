@@ -18,6 +18,8 @@ let me = null;
 let seen = null;
 let ready = false;
 let view = 'cards';
+let page = 1;
+const SIZE = 12;
 
    /* SMART ASSIST - CRM AUTO REFRESH */
 
@@ -104,6 +106,10 @@ document.head.insertAdjacentHTML(
 'beforeend',
 `
 <style>
+
+.crm-off{
+    display:none!important;
+}
 
 #crmBoard{
     display:flex;
@@ -212,14 +218,23 @@ ${[
 </select>
 
 <label>
-Enquiry date
+Enquiry from
 <input type="date" id="cDate">
+</label>
+
+<label>
+to
+<input type="date" id="cTo">
 </label>
 
 <label>
 Follow-up date
 <input type="date" id="cFdate">
 </label>
+
+<button id="cClear" class="outline-btn">
+Clear All
+</button>
 
 <button id="cView" class="outline-btn">
 Pipeline view
@@ -238,7 +253,7 @@ $('list').insertAdjacentHTML(
 
 $('list').insertAdjacentHTML(
 'afterend',
-'<div id="crmBoard" hidden></div>'
+'<div id="crmBoard" hidden></div><div id="cPager" class="crm-row" style="justify-content:center;align-items:center"><button id="cPrev" class="outline-btn">← Previous</button><span id="cPage"></span><button id="cNext" class="outline-btn">Next →</button></div>'
 );
 
 document.body.insertAdjacentHTML(
@@ -292,7 +307,12 @@ const match = l =>
     &&
     (
         !$('cDate').value ||
-        day(l.created_at) === $('cDate').value
+        day(l.created_at) >= $('cDate').value
+    )
+    &&
+    (
+        !$('cTo').value ||
+        day(l.created_at) <= $('cTo').value
     )
     &&
     (
@@ -434,6 +454,16 @@ function paint(){
         }
 
     });
+
+    const shown = [...cards].filter((c,i) => list[i] && match(list[i]));
+    const pages = Math.max(1, Math.ceil(shown.length / SIZE));
+    page = Math.min(page, pages);
+    shown.forEach((c,i) => c.classList.toggle(
+        'crm-off', i < (page-1)*SIZE || i >= page*SIZE
+    ));
+    $('cPage').textContent = `Page ${page} / ${pages} (${shown.length})`;
+    $('cPrev').disabled = page === 1;
+    $('cNext').disabled = page === pages;
 
     const n = f => allLeads.filter(f).length;
 
@@ -923,12 +953,26 @@ smartOpen.onclick = () => {
 'cEmp',
 'cFu',
 'cDate',
+'cTo',
 'cFdate'
 ].forEach(i=>{
 
-    $(i).onchange = paint;
+    $(i).onchange = () => { page = 1; paint(); };
 
 });
+
+$('searchInput').addEventListener('input', () => { page = 1; });
+$('serviceFilter').addEventListener('change', () => { page = 1; });
+
+$('cPrev').onclick = () => { page--; paint(); };
+$('cNext').onclick = () => { page++; paint(); };
+
+$('cClear').onclick = () => {
+    ['searchInput','serviceFilter','cStatus','cEmp','cFu','cDate','cTo','cFdate']
+    .forEach(i => $(i).value = '');
+    page = 1;
+    renderLeads();
+};
 
 /* =========================
    PIPELINE
@@ -946,6 +990,9 @@ $('cView').onclick = () => {
 
     $('crmBoard').hidden =
     view==='cards';
+
+    $('cPager').hidden =
+    view==='board';
 
     $('cView').textContent =
     view==='cards'
