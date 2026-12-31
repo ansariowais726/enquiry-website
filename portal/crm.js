@@ -166,9 +166,9 @@ document.head.insertAdjacentHTML(
     color: #c2410c;
 }
 
-.crm-tag .crm-priority[data-priority="High"] {
-    background-color: #fee2e2;
-    color: #dc2626;
+.crm-tag b.crm-priority[data-priority="High"] {
+    background-color: #fee2e2 !important;
+    color: #dc2626 !important;
 }
 
 .crm-tag .crm-priority[data-priority=""] {
