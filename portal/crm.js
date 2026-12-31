@@ -146,6 +146,50 @@ document.head.insertAdjacentHTML(
     color:#66718b;
 }
 
+/* CRM Status Colors */
+
+.crm-status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.crm-status[data-status="New"] {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.crm-status[data-status="Contacted"] {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.crm-status[data-status="Interested"] {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.crm-status[data-status="Follow-up"] {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+.crm-status[data-status="Hot Lead"] {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.crm-status[data-status="Converted"] {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.crm-status[data-status="Lost"] {
+    background: #e5e7eb;
+    color: #4b5563;
+}
 .crm-bad{
     color:#c62847;
 }
