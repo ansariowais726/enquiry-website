@@ -148,7 +148,7 @@ document.head.insertAdjacentHTML(
 
 /* CRM Status Colors */
 
-.crm-status {
+.crm-tag .crm-status {
     display: inline-block;
     padding: 5px 12px;
     border-radius: 20px;
@@ -156,38 +156,38 @@ document.head.insertAdjacentHTML(
     font-weight: 600;
 }
 
-.crm-status[data-status="New"] {
-    background: #dbeafe;
+.crm-tag .crm-status[data-status="New"] {
+    background-color: #dbeafe;
     color: #1d4ed8;
 }
 
-.crm-status[data-status="Contacted"] {
-    background: #ffedd5;
+.crm-tag .crm-status[data-status="Contacted"] {
+    background-color: #ffedd5;
     color: #c2410c;
 }
 
-.crm-status[data-status="Interested"] {
-    background: #f3e8ff;
+.crm-tag .crm-status[data-status="Interested"] {
+    background-color: #f3e8ff;
     color: #7e22ce;
 }
 
-.crm-status[data-status="Follow-up"] {
-    background: #fef3c7;
+.crm-tag .crm-status[data-status="Follow-up"] {
+    background-color: #fef3c7;
     color: #a16207;
 }
 
-.crm-status[data-status="Hot Lead"] {
-    background: #fee2e2;
+.crm-tag .crm-status[data-status="Hot Lead"] {
+    background-color: #fee2e2;
     color: #dc2626;
 }
 
-.crm-status[data-status="Converted"] {
-    background: #dcfce7;
+.crm-tag .crm-status[data-status="Converted"] {
+    background-color: #dcfce7;
     color: #15803d;
 }
 
-.crm-status[data-status="Lost"] {
-    background: #e5e7eb;
+.crm-tag .crm-status[data-status="Lost"] {
+    background-color: #e5e7eb;
     color: #4b5563;
 }
 .crm-bad{
