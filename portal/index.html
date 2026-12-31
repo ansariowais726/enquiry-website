@@ -1294,7 +1294,33 @@ function renderLeads() {
 
     return matchesSearch && matchesService;
   });
+  const sortType = $("crmSort").value;
 
+  const priorityRank = {
+    High: 3,
+    Medium: 2,
+    Low: 1
+  };
+
+  filtered.sort((a, b) => {
+
+    if (sortType === "oldest") {
+      return new Date(a.created_at) - new Date(b.created_at);
+    }
+
+    if (sortType === "high") {
+      return (priorityRank[b.priority] || 0) -
+             (priorityRank[a.priority] || 0);
+    }
+
+    if (sortType === "followup") {
+      return (a.followup_at || "9999")
+        .localeCompare(b.followup_at || "9999");
+    }
+
+    return new Date(b.created_at) - new Date(a.created_at);
+
+  });
   $("list").innerHTML = "";
 
   if (!filtered.length) {
