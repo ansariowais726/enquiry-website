@@ -412,6 +412,27 @@ function paint(){
 
         c.querySelector('.card-actions').append(b);
 
+        c.querySelector('.crm-tag').insertAdjacentHTML(
+            'beforeend',
+            `<div>WhatsApp: ${esc(l.whatsapp_status || 'Not sent')}</div>`
+        );
+
+        if(l.whatsapp_status !== 'Sent'){
+            const r = document.createElement('button');
+            r.type = 'button';
+            r.className = 'copy-btn crm-open';
+            r.textContent = 'Retry';
+            r.onclick = async () => {
+                r.disabled = true;
+                const {data,error} = await db.functions.invoke(
+                    'submit-lead', {body:{retry_id:l.id}}
+                );
+                alert(!error && data?.sent ? 'WhatsApp sent' : 'WhatsApp failed');
+                await loadLeads();
+            };
+            c.querySelector('.card-actions').append(r);
+        }
+
     });
 
     const n = f => allLeads.filter(f).length;
