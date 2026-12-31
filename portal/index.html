@@ -1365,6 +1365,7 @@ return (rank[pb] || 0) - (rank[pa] || 0);
 
     card.className = "lead-card";
 
+     card.dataset.leadId = lead.id;
     card.style.animationDelay =
       Math.min(index * .07,.7) + "s";
 
