@@ -526,6 +526,33 @@ const updatePriorityCount = () => {
 };
 
 updatePriorityCount();
+    /* CLICKABLE PRIORITY SUMMARY */
+
+[
+    ['highCount', 'High'],
+    ['mediumCount', 'Medium'],
+    ['lowCount', 'Low']
+].forEach(([id, value]) => {
+
+    const box = $(id).parentElement;
+
+    box.style.cursor = 'pointer';
+
+    box.onclick = () => {
+
+        const filter = $('cPriority');
+
+        filter.value =
+            filter.value === value ? '' : value;
+
+        filter.dispatchEvent(
+            new Event('change', {
+                bubbles: true
+            })
+        );
+    };
+
+});
 const list = sortLeads(base());
     const cards =
     $('list').querySelectorAll('.lead-card');
